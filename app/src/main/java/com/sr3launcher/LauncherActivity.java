@@ -83,8 +83,11 @@ public class LauncherActivity extends Activity {
         TEXT = TR ? 0xFFEAF2F0 : HM ? 0xFFF1F1F3 : GL ? 0xFFEEF3F8 : 0xFFF2EEF8;
         MUTED = TR ? 0xFF8FAAAB : HM ? 0xFF9A9AA4 : GL ? 0xFF8FA1B5 : 0xFF9C93B3;
         AUTO_NOTE = HM
-            ? "Значения взяты из таблицы разработчиков для вашего класса GPU (Feral). Проверьте в игре со счётчиком FPS."
-            : "Стартовые значения по классу GPU. Это не замер: проверьте в игре со счётчиком FPS и поправьте вручную.";
+            ? Lang.t("Значения взяты из таблицы разработчиков для вашего класса GPU (Feral). Проверьте в игре со счётчиком FPS.",
+                "Values taken from the developer's table for your GPU tier (Feral). Verify in-game with the FPS counter.")
+            : Lang.t("Стартовые значения по классу GPU. Это не замер: проверьте в игре со счётчиком FPS и поправьте вручную.",
+                "Starting values based on GPU tier. Not a benchmark: test in-game with the FPS counter and adjust manually.");
+        buildOpts();
         buildEx();
     }
 
@@ -102,33 +105,45 @@ public class LauncherActivity extends Activity {
         }
     }
 
-    private static final String[] L3 = {"Низкие", "Средние", "Высокие"};
+    private static String[] l3() { return Lang.isRu() ? new String[] {"Низкие", "Средние", "Высокие"} : new String[] {"Low", "Medium", "High"}; }
     private static final String[] V3 = {"low", "medium", "high"};
-    private static final String[] L4 = {"Выкл.", "Низкое", "Среднее", "Высокое"};
+    private static String[] l4() { return Lang.isRu() ? new String[] {"Выкл.", "Низкое", "Среднее", "Высокое"} : new String[] {"Off", "Low", "Medium", "High"}; }
     private static final String[] V4 = {"off", "low", "medium", "high"};
-    private static final String[] LS = {"Минимум", "Низкая", "Средняя", "Высокая"};
+    private static String[] ls() { return Lang.isRu() ? new String[] {"Минимум", "Низкая", "Средняя", "Высокая"} : new String[] {"Minimum", "Low", "Medium", "High"}; }
     private static final String[] VS = {"very_low", "low", "medium", "high"};
 
-    private final Opt[] opts = new Opt[] {
-        new Opt("GfxShadow", "Качество теней", "string", "Разрешение и дальность теневых карт", L3, V3, 1),
-        new Opt("GfxLighting", "Освещение", "string", "Качество динамического освещения", L3, V3, 2),
-        new Opt("GfxSSAO", "Затенение углов (SSAO)", "string", "Мягкие тени в складках. Чем выше, тем темнее картинка; рекомендуется низкое", L4, V4, 0),
-        new Opt("GfxSSLR", "Отражения в экране (SSLR)", "string", "Отражения на лужах, стекле и машинах", L4, V4, 0),
-        new Opt("GfxVolumetricFog", "Объёмный туман", "string", "Лучи света и дымка", L4, V4, 1),
-        new Opt("GfxAA", "Сглаживание", "string", "TAA чище, но чуть мылит; FXAA резче; выкл. даёт лесенки",
-            new String[] {"Выкл.", "FXAA", "TAA"}, new String[] {"off", "fxaa", "taa"}, 2),
-        new Opt("GfxAnisotropic", "Фильтрация текстур", "string", "Чёткость текстур на дороге и стенах под углом",
-            new String[] {"2x", "4x", "8x", "16x"}, new String[] {"2x", "4x", "8x", "16x"}, 2),
-        new Opt("GfxLodMultiplier", "Детализация вдали (LOD)", "double", "Больше значение: модели упрощаются позже",
-            new String[] {"0.5x", "0.75x", "1x", "1.5x", "2x", "3x"},
-            new String[] {"0.500000", "0.750000", "1.000000", "1.500000", "2.000000", "3.000000"}, 2),
-        new Opt("GfxSceneCharacters", "Персонажи на сцене", "string", "Количество и детализация NPC", LS, VS, 2),
-        new Opt("GfxSceneVehicles", "Транспорт на сцене", "string", "Количество и детализация машин", LS, VS, 2),
-        new Opt("GfxSceneMeshes", "Объекты и здания", "string", "Дальность прорисовки мелких объектов", LS, VS, 2),
-        new Opt("GfxSceneTrees", "Деревья", "string", "Дальность и густота деревьев", LS, VS, 2),
-        new Opt("GfxSceneUndergrowth", "Трава и кусты", "string", "Густота растительности", LS, VS, 1),
-        new Opt("GfxSceneVFX", "Эффекты (VFX)", "string", "Дым, огонь, взрывы, частицы", LS, VS, 2),
-    };
+    private Opt[] opts;
+
+    private void buildOpts() {
+        String[] L3 = l3();
+        String[] L4 = l4();
+        String[] LS = ls();
+        opts = new Opt[] {
+            new Opt("GfxShadow", Lang.t("Качество теней", "Shadow quality"), "string", Lang.t("Разрешение и дальность теневых карт", "Shadow map resolution and distance"), L3, V3, 1),
+            new Opt("GfxLighting", Lang.t("Освещение", "Lighting"), "string", Lang.t("Качество динамического освещения", "Dynamic lighting quality"), L3, V3, 2),
+            new Opt("GfxSSAO", Lang.t("Затенение углов (SSAO)", "Ambient occlusion (SSAO)"), "string",
+                Lang.t("Мягкие тени в складках. Чем выше, тем темнее картинка; рекомендуется низкое", "Soft shadows in crevices. Higher makes the image darker; Low is recommended"), L4, V4, 0),
+            new Opt("GfxSSLR", Lang.t("Отражения в экране (SSLR)", "Screen-space reflections (SSLR)"), "string",
+                Lang.t("Отражения на лужах, стекле и машинах", "Reflections on puddles, glass, and cars"), L4, V4, 0),
+            new Opt("GfxVolumetricFog", Lang.t("Объёмный туман", "Volumetric fog"), "string", Lang.t("Лучи света и дымка", "Light shafts and haze"), L4, V4, 1),
+            new Opt("GfxAA", Lang.t("Сглаживание", "Anti-aliasing"), "string",
+                Lang.t("TAA чище, но чуть мылит; FXAA резче; выкл. даёт лесенки", "TAA is cleaner but slightly softer; FXAA is sharper; Off shows jagged edges"),
+                new String[] {Lang.t("Выкл.", "Off"), "FXAA", "TAA"}, new String[] {"off", "fxaa", "taa"}, 2),
+            new Opt("GfxAnisotropic", Lang.t("Фильтрация текстур", "Texture filtering"), "string",
+                Lang.t("Чёткость текстур на дороге и стенах под углом", "Sharpness of road and wall textures at angles"),
+                new String[] {"2x", "4x", "8x", "16x"}, new String[] {"2x", "4x", "8x", "16x"}, 2),
+            new Opt("GfxLodMultiplier", Lang.t("Детализация вдали (LOD)", "Draw distance detail (LOD)"), "double",
+                Lang.t("Больше значение: модели упрощаются позже", "Higher value keeps full models further away"),
+                new String[] {"0.5x", "0.75x", "1x", "1.5x", "2x", "3x"},
+                new String[] {"0.500000", "0.750000", "1.000000", "1.500000", "2.000000", "3.000000"}, 2),
+            new Opt("GfxSceneCharacters", Lang.t("Персонажи на сцене", "Scene characters"), "string", Lang.t("Количество и детализация NPC", "NPC count and detail"), LS, VS, 2),
+            new Opt("GfxSceneVehicles", Lang.t("Транспорт на сцене", "Scene vehicles"), "string", Lang.t("Количество и детализация машин", "Vehicle count and detail"), LS, VS, 2),
+            new Opt("GfxSceneMeshes", Lang.t("Объекты и здания", "Objects and buildings"), "string", Lang.t("Дальность прорисовки мелких объектов", "Draw distance for small objects"), LS, VS, 2),
+            new Opt("GfxSceneTrees", Lang.t("Деревья", "Trees"), "string", Lang.t("Дальность и густота деревьев", "Tree draw distance and density"), LS, VS, 2),
+            new Opt("GfxSceneUndergrowth", Lang.t("Трава и кусты", "Grass and foliage"), "string", Lang.t("Густота растительности", "Vegetation density"), LS, VS, 1),
+            new Opt("GfxSceneVFX", Lang.t("Эффекты (VFX)", "Visual effects (VFX)"), "string", Lang.t("Дым, огонь, взрывы, частицы", "Smoke, fire, explosions, particles"), LS, VS, 2),
+        };
+    }
 
     /** Дополнительный параметр из файла настроек, которого нет в меню игры. */
     private static final class Ex {
@@ -148,13 +163,13 @@ public class LauncherActivity extends Activity {
         }
     }
 
-    private static final String[] OFFON = {"Выкл.", "Вкл."};
+    private static String[] offOn() { return Lang.isRu() ? new String[] {"Выкл.", "Вкл."} : new String[] {"Off", "On"}; }
     private static final String[] V01 = {"0", "1"};
 
     private static Ex mode(Ex e, int m) { e.mode = m; return e; }
 
     private static Ex onoff(String key, String title, String hint, String[] path, int def) {
-        return new Ex(key, title, hint, path, false, "integer", OFFON, V01, def);
+        return new Ex(key, title, hint, path, false, "integer", offOn(), V01, def);
     }
     private static Ex num(String key, String title, String hint, String[] path, boolean presets, String type, String[] labels, String[] values, int def) {
         return new Ex(key, title, hint, path, presets, type, labels, values, def);
@@ -165,95 +180,109 @@ public class LauncherActivity extends Activity {
     private Ex[][] exAll;
 
     private void buildEx() {
+        String[] L4 = l4();
         exPost = new Ex[] {
-        num("GfxDoF", "Глубина резкости", "Размытие дальнего и ближнего плана (значения low/medium/high не проверены)", GO, false, "string", L4, V4, 0),
-        num("GfxFilmGrain", "Зернистость плёнки", "Шум поверх картинки", GO, false, "string", L4, V4, 0),
-        num("GfxMotionBlur", "Размытие движения", "Смазывание при быстром повороте камеры", GO, false, "string", L4, V4, 0),
+        num("GfxDoF", Lang.t("Глубина резкости", "Depth of field"),
+            Lang.t("Размытие дальнего и ближнего плана (значения low/medium/high не проверены)", "Blurs distant and near objects (low/medium/high values untested)"), GO, false, "string", L4, V4, 0),
+        num("GfxFilmGrain", Lang.t("Зернистость плёнки", "Film grain"), Lang.t("Шум поверх картинки", "Noise overlay on the image"), GO, false, "string", L4, V4, 0),
+        num("GfxMotionBlur", Lang.t("Размытие движения", "Motion blur"), Lang.t("Смазывание при быстром повороте камеры", "Blurring during fast camera turns"), GO, false, "string", L4, V4, 0),
         };
         exRange = new Ex[] {
-        num("GfxFadeDistMultiplier", "Дальность прорисовки", "Множитель расстояния, на котором объекты исчезают", SETUP, false, "double",
+        num("GfxFadeDistMultiplier", Lang.t("Дальность прорисовки", "Draw distance"),
+            Lang.t("Множитель расстояния, на котором объекты исчезают", "Distance multiplier at which objects fade out"), SETUP, false, "double",
             new String[] {"0.5x", "0.75x", "1x", "1.5x", "2x", "3x"},
             new String[] {"0.500000", "0.750000", "1.000000", "1.500000", "2.000000", "3.000000"}, 2),
-        num("GfxCubemapSpecFadeDistSqStart", "Отражения: начало затухания", "Квадрат расстояния, с которого отражения слабеют", GP, true, "double",
+        num("GfxCubemapSpecFadeDistSqStart", Lang.t("Отражения: начало затухания", "Reflections: fade start"),
+            Lang.t("Квадрат расстояния, с которого отражения слабеют", "Squared distance where reflections start fading"), GP, true, "double",
             new String[] {"1000", "3000", "5000", "10000", "20000"},
             new String[] {"1000.000000", "3000.000000", "5000.000000", "10000.000000", "20000.000000"}, 2),
-        num("GfxCubemapSpecFadeDistSqEnd", "Отражения: конец затухания", "Квадрат расстояния, где отражения пропадают совсем", GP, true, "double",
+        num("GfxCubemapSpecFadeDistSqEnd", Lang.t("Отражения: конец затухания", "Reflections: fade end"),
+            Lang.t("Квадрат расстояния, где отражения пропадают совсем", "Squared distance where reflections disappear completely"), GP, true, "double",
             new String[] {"3000", "5000", "10000", "20000", "40000"},
             new String[] {"3000.000000", "5000.000000", "10000.000000", "20000.000000", "40000.000000"}, 2),
         };
-        exMin = num("MinScaling", "Мин. масштаб разрешения", "Ниже этого DRS не опускает (нужно включённое динамическое разрешение)", DRS, false, "double",
-        new String[] {"50%", "60%", "70%", "80%", "90%", "100%"},
-        new String[] {"0.500000", "0.600000", "0.700000", "0.800000", "0.900000", "1.000000"}, 1);
-        exMax = num("MaxScaling", "Макс. масштаб разрешения", "Выше этого DRS не поднимается", DRS, false, "double",
-        new String[] {"50%", "60%", "70%", "80%", "90%", "100%"},
-        new String[] {"0.500000", "0.600000", "0.700000", "0.800000", "0.900000", "1.000000"}, 3);
+        exMin = num("MinScaling", Lang.t("Мин. масштаб разрешения", "Min resolution scale"),
+            Lang.t("Ниже этого DRS не опускает (нужно включённое динамическое разрешение)", "DRS will not drop below this (requires Dynamic resolution enabled)"), DRS, false, "double",
+            new String[] {"50%", "60%", "70%", "80%", "90%", "100%"},
+            new String[] {"0.500000", "0.600000", "0.700000", "0.800000", "0.900000", "1.000000"}, 1);
+        exMax = num("MaxScaling", Lang.t("Макс. масштаб разрешения", "Max resolution scale"),
+            Lang.t("Выше этого DRS не поднимается", "DRS will not rise above this"), DRS, false, "double",
+            new String[] {"50%", "60%", "70%", "80%", "90%", "100%"},
+            new String[] {"0.500000", "0.600000", "0.700000", "0.800000", "0.900000", "1.000000"}, 3);
         exDrs = new Ex[] {
         exMin, exMax,
-        num("FPSTarget", "Цель DRS по FPS", "Под какую частоту DRS подгоняет разрешение", DRS, false, "double",
+        num("FPSTarget", Lang.t("Цель DRS по FPS", "DRS target FPS"), Lang.t("Под какую частоту DRS подгоняет разрешение", "Frame rate DRS tries to maintain"), DRS, false, "double",
             new String[] {"30", "40", "60", "90", "120"},
             new String[] {"30.000000", "40.000000", "60.000000", "90.000000", "120.000000"}, 0),
-        num("StepCount", "Шагов масштаба", "Сколько ступеней между минимумом и максимумом", DRS, false, "integer",
+        num("StepCount", Lang.t("Шагов масштаба", "Scale steps"), Lang.t("Сколько ступеней между минимумом и максимумом", "Number of steps between min and max scale"), DRS, false, "integer",
             new String[] {"3", "5", "8", "10"}, new String[] {"3", "5", "8", "10"}, 1),
-        num("DropDelayFrames", "Задержка снижения (кадров)", "Меньше: DRS реагирует на просадку быстрее", DRS, false, "integer",
+        num("DropDelayFrames", Lang.t("Задержка снижения (кадров)", "Drop delay (frames)"), Lang.t("Меньше: DRS реагирует на просадку быстрее", "Lower: DRS reacts faster to frame drops"), DRS, false, "integer",
             new String[] {"3", "6", "12", "24"}, new String[] {"3", "6", "12", "24"}, 1),
-        num("RaiseDelayFrames", "Задержка повышения (кадров)", "Больше: разрешение возвращается медленнее и скачет реже", DRS, false, "integer",
+        num("RaiseDelayFrames", Lang.t("Задержка повышения (кадров)", "Raise delay (frames)"), Lang.t("Больше: разрешение возвращается медленнее и скачет реже", "Higher: resolution recovers slower and fluctuates less"), DRS, false, "integer",
             new String[] {"4", "8", "16", "32"}, new String[] {"4", "8", "16", "32"}, 0),
-        onoff("UseGPUTime", "DRS по времени GPU", "Ориентироваться на время кадра GPU, а не CPU", DRS, 1),
-        onoff("SyncWithFramerateManager", "DRS вместе с менеджером кадров", "Согласовывать масштаб с лимитом FPS", DRS, 1),
+        onoff("UseGPUTime", Lang.t("DRS по времени GPU", "DRS by GPU time"), Lang.t("Ориентироваться на время кадра GPU, а не CPU", "Use GPU frame time instead of CPU frame time"), DRS, 1),
+        onoff("SyncWithFramerateManager", Lang.t("DRS вместе с менеджером кадров", "Sync DRS with frame rate manager"), Lang.t("Согласовывать масштаб с лимитом FPS", "Align scaling with the FPS limit"), DRS, 1),
         };
         exFrame = new Ex[] {
-        onoff("EnableFramerateManager", "Менеджер частоты кадров", "Игра сама меняет FPS между отзывчивым и простаивающим режимом", D3D_CONFIG, 1),
-        num("GfxResponsiveFps", "FPS в активной игре", "Лимит менеджера при действии", GP, true, "integer",
+        onoff("EnableFramerateManager", Lang.t("Менеджер частоты кадров", "Frame rate manager"),
+            Lang.t("Игра сама меняет FPS между отзывчивым и простаивающим режимом", "Game automatically switches FPS between active and idle modes"), D3D_CONFIG, 1),
+        num("GfxResponsiveFps", Lang.t("FPS в активной игре", "Active gameplay FPS"), Lang.t("Лимит менеджера при действии", "Manager FPS limit during active input"), GP, true, "integer",
             new String[] {"30", "40", "60", "90", "120"}, new String[] {"30", "40", "60", "90", "120"}, 0),
-        num("GfxIdleFps", "FPS в простое", "Лимит в меню и когда ничего не происходит", GP, true, "integer",
+        num("GfxIdleFps", Lang.t("FPS в простое", "Idle FPS"), Lang.t("Лимит в меню и когда ничего не происходит", "Limit in menus and when nothing is happening"), GP, true, "integer",
             new String[] {"15", "20", "30", "60"}, new String[] {"15", "20", "30", "60"}, 2),
-        num("FramerateManagerResponsiveFPSDuration", "Время активного режима, мс", "Сколько держится высокий FPS после ввода", D3D_CONFIG, false, "integer",
+        num("FramerateManagerResponsiveFPSDuration", Lang.t("Время активного режима, мс", "Active mode duration, ms"),
+            Lang.t("Сколько держится высокий FPS после ввода", "How long high FPS stays active after input"), D3D_CONFIG, false, "integer",
             new String[] {"1000", "5000", "10000", "30000"}, new String[] {"1000", "5000", "10000", "30000"}, 1),
         };
         exEngine = new Ex[] {
-        onoff("EnableIdxD3D11Threaded", "Многопоточный рендер", "Может поднять FPS, на некоторых GPU вызывает сбои", D3D_CONFIG, 1),
-        num("IdxD3D11ThreadedMaxQueuedFrames", "Очередь кадров", "0: минимум задержки, больше: плавнее, но с задержкой управления", D3D_CONFIG, false, "integer",
+        onoff("EnableIdxD3D11Threaded", Lang.t("Многопоточный рендер", "Multithreaded rendering"),
+            Lang.t("Может поднять FPS, на некоторых GPU вызывает сбои", "May boost FPS; can cause crashes on some GPUs"), D3D_CONFIG, 1),
+        num("IdxD3D11ThreadedMaxQueuedFrames", Lang.t("Очередь кадров", "Frame queue"),
+            Lang.t("0: минимум задержки, больше: плавнее, но с задержкой управления", "0: lowest latency; higher: smoother, more input lag"), D3D_CONFIG, false, "integer",
             new String[] {"0", "1", "2", "3"}, new String[] {"0", "1", "2", "3"}, 0),
-        onoff("VulkanUseSeparateSubmitThread", "Отдельный поток отправки (Vulkan)", "Разгружает главный поток", D3D_CONFIG, 1),
-        onoff("VulkanUseSecondaryCmdBuffersForGraphicsPass", "Вторичные буферы команд (Vulkan)", "Экспериментально, по умолчанию выкл.", D3D_CONFIG, 0),
-        onoff("VulkanRenderToBackbuffer", "Рендер сразу в бэкбуфер", "Экономит проход копирования", D3D_CONFIG, 1),
-        onoff("EnableShaderDeduplicator", "Дедупликация шейдеров", "Меньше шейдеров в кэше", D3D_CONFIG, 1),
-        onoff("EnableF3DWarmer", "Прогрев шейдеров", "Прогревает кэш, меньше подлагов в начале", D3D_CONFIG, 1),
-        onoff("SingleThreadedWarmer", "Прогрев в одном потоке", "Выкл. быстрее прогревает, но грузит все ядра", D3D_CONFIG, 1),
-        onoff("UseFileBackedMemory", "Файловая память игры", "Часть памяти игры берётся из файла на диске. Если игра вылетает в меню с «menu buffer mapping», выключите", join(SETUP, "MemoryFlags"), 0),
+        onoff("VulkanUseSeparateSubmitThread", Lang.t("Отдельный поток отправки (Vulkan)", "Separate submit thread (Vulkan)"), Lang.t("Разгружает главный поток", "Offloads the main thread"), D3D_CONFIG, 1),
+        onoff("VulkanUseSecondaryCmdBuffersForGraphicsPass", Lang.t("Вторичные буферы команд (Vulkan)", "Secondary command buffers (Vulkan)"), Lang.t("Экспериментально, по умолчанию выкл.", "Experimental, off by default"), D3D_CONFIG, 0),
+        onoff("VulkanRenderToBackbuffer", Lang.t("Рендер сразу в бэкбуфер", "Render directly to backbuffer"), Lang.t("Экономит проход копирования", "Saves a copy pass"), D3D_CONFIG, 1),
+        onoff("EnableShaderDeduplicator", Lang.t("Дедупликация шейдеров", "Shader deduplication"), Lang.t("Меньше шейдеров в кэше", "Fewer shaders stored in cache"), D3D_CONFIG, 1),
+        onoff("EnableF3DWarmer", Lang.t("Прогрев шейдеров", "Shader pre-warming"), Lang.t("Прогревает кэш, меньше подлагов в начале", "Warms up cache for fewer early stutters"), D3D_CONFIG, 1),
+        onoff("SingleThreadedWarmer", Lang.t("Прогрев в одном потоке", "Single-threaded shader warming"), Lang.t("Выкл. быстрее прогревает, но грузит все ядра", "Off warms faster but loads all cores"), D3D_CONFIG, 1),
+        onoff("UseFileBackedMemory", Lang.t("Файловая память игры", "File-backed game memory"),
+            Lang.t("Часть памяти игры берётся из файла на диске. Если игра вылетает в меню с «menu buffer mapping», выключите",
+                "Parts of game memory use a disk file. Turn off if the game crashes in menus with \"menu buffer mapping\""), join(SETUP, "MemoryFlags"), 0),
         };
         exCtl = new Ex[] {
-        onoff("VcpEnableGyroControls", "Гироскоп для прицела", "Прицеливание наклоном телефона", GO, 0),
-        onoff("Enabled", "Прицел по движению (MotionAim)", "Тонкая настройка ниже", MOT, 0),
-        num("SensitivityX", "MotionAim: чувствительность X", "", MOT, false, "double",
+        onoff("VcpEnableGyroControls", Lang.t("Гироскоп для прицела", "Gyro aiming"), Lang.t("Прицеливание наклоном телефона", "Aim by tilting the phone"), GO, 0),
+        onoff("Enabled", Lang.t("Прицел по движению (MotionAim)", "Motion aim (MotionAim)"), Lang.t("Тонкая настройка ниже", "Fine-tune below"), MOT, 0),
+        num("SensitivityX", Lang.t("MotionAim: чувствительность X", "MotionAim: X sensitivity"), "", MOT, false, "double",
             new String[] {"100", "200", "400", "600", "800"},
             new String[] {"100.000000", "200.000000", "400.000000", "600.000000", "800.000000"}, 2),
-        num("SensitivityY", "MotionAim: чувствительность Y", "", MOT, false, "double",
+        num("SensitivityY", Lang.t("MotionAim: чувствительность Y", "MotionAim: Y sensitivity"), "", MOT, false, "double",
             new String[] {"100", "200", "400", "600", "800"},
             new String[] {"100.000000", "200.000000", "400.000000", "600.000000", "800.000000"}, 2),
-        num("SmoothFrames", "MotionAim: сглаживание (кадров)", "Больше: плавнее, но с запаздыванием", MOT, false, "integer",
+        num("SmoothFrames", Lang.t("MotionAim: сглаживание (кадров)", "MotionAim: smoothing (frames)"),
+            Lang.t("Больше: плавнее, но с запаздыванием", "Higher: smoother, more lag"), MOT, false, "integer",
             new String[] {"1", "3", "5", "8"}, new String[] {"1", "3", "5", "8"}, 1),
-        onoff("VcpEnableIntegratedSteering", "Руль наклоном", "Управление машиной наклоном телефона", GO, 0),
-        onoff("VcpAimLockOnlyIfAiming", "Автоприцел только при прицеливании", "", GO, 1),
-        onoff("VcpAimLockOnlyIfMoving", "Автоприцел только в движении", "", GO, 1),
-        onoff("GamepadVehicleSnap", "Привязка руля геймпада к курсу", "Помощь поворота машины на геймпаде", GO, 0),
-        onoff("AirplaneAssist", "Помощь при управлении самолётом", "", GO, 1),
-        onoff("CrouchToggle", "Приседание переключателем", "", GO, 0),
-        onoff("VCPQTEEnableAccessibilityMode", "Упрощённые QTE", "", GO, 0),
-        onoff("MinimapStatic", "Неподвижная миникарта", "Карта не вращается за камерой", GO, 0),
-        onoff("VcpMoveStickLocationIsDynamic", "Плавающий стик движения", "Стик появляется там, где коснулись", GO, 1),
+        onoff("VcpEnableIntegratedSteering", Lang.t("Руль наклоном", "Tilt steering"), Lang.t("Управление машиной наклоном телефона", "Steer vehicles by tilting the phone"), GO, 0),
+        onoff("VcpAimLockOnlyIfAiming", Lang.t("Автоприцел только при прицеливании", "Auto-aim only while aiming"), "", GO, 1),
+        onoff("VcpAimLockOnlyIfMoving", Lang.t("Автоприцел только в движении", "Auto-aim only while moving"), "", GO, 1),
+        onoff("GamepadVehicleSnap", Lang.t("Привязка руля геймпада к курсу", "Gamepad steering snap"), Lang.t("Помощь поворота машины на геймпаде", "Vehicle steering assist on gamepad"), GO, 0),
+        onoff("AirplaneAssist", Lang.t("Помощь при управлении самолётом", "Airplane flight assist"), "", GO, 1),
+        onoff("CrouchToggle", Lang.t("Приседание переключателем", "Toggle crouch"), "", GO, 0),
+        onoff("VCPQTEEnableAccessibilityMode", Lang.t("Упрощённые QTE", "Simplified QTEs"), "", GO, 0),
+        onoff("MinimapStatic", Lang.t("Неподвижная миникарта", "Static minimap"), Lang.t("Карта не вращается за камерой", "Map does not rotate with the camera"), GO, 0),
+        onoff("VcpMoveStickLocationIsDynamic", Lang.t("Плавающий стик движения", "Floating movement stick"), Lang.t("Стик появляется там, где коснулись", "Stick appears wherever you touch"), GO, 1),
         };
         exSys = new Ex[] {
-        onoff("RenderUnderNotch", "Рисовать под вырезом экрана", "", SETUP, 1),
-        onoff("AllowAutorotate", "Автоповорот", "", SETUP, 1),
-        onoff("AllowPausing", "Пауза по кнопке", "", SETUP, 1),
-        onoff("PauseOnSuspend", "Пауза при сворачивании", "", SETUP, 1),
-        onoff("AllowSendCrashReports", "Отправлять отчёты о сбоях", "", SETUP, 0),
-        onoff("AllowSendUsageData", "Отправлять данные об использовании", "", SETUP, 0),
-        onoff("DoShowBatteryOptimisationsWarning", "Предупреждение об оптимизации батареи", "", SETUP, 1),
-        onoff("ShowStartupLogos", "Заставки при запуске", "Выкл.: пропуск логотипов (ключ не проверен)", SETUP, 1),
-        onoff("EnableKillShotCamera", "Камера убийственного выстрела", "Замедленная камера при добивании (ключ не проверен)", SETUP, 1),
-        onoff("EnableCrashCamera", "Камера аварии", "Показ аварии со стороны (ключ не проверен)", SETUP, 1),
+        onoff("RenderUnderNotch", Lang.t("Рисовать под вырезом экрана", "Render under display cutout"), "", SETUP, 1),
+        onoff("AllowAutorotate", Lang.t("Автоповорот", "Auto-rotate"), "", SETUP, 1),
+        onoff("AllowPausing", Lang.t("Пауза по кнопке", "Allow pausing"), "", SETUP, 1),
+        onoff("PauseOnSuspend", Lang.t("Пауза при сворачивании", "Pause on suspend"), "", SETUP, 1),
+        onoff("AllowSendCrashReports", Lang.t("Отправлять отчёты о сбоях", "Send crash reports"), "", SETUP, 0),
+        onoff("AllowSendUsageData", Lang.t("Отправлять данные об использовании", "Send usage data"), "", SETUP, 0),
+        onoff("DoShowBatteryOptimisationsWarning", Lang.t("Предупреждение об оптимизации батареи", "Battery optimization warning"), "", SETUP, 1),
+        onoff("ShowStartupLogos", Lang.t("Заставки при запуске", "Startup logos"), Lang.t("Выкл.: пропуск логотипов (ключ не проверен)", "Off: skip logos (key untested)"), SETUP, 1),
+        onoff("EnableKillShotCamera", Lang.t("Камера убийственного выстрела", "Kill-shot camera"), Lang.t("Замедленная камера при добивании (ключ не проверен)", "Slow-motion finisher camera (key untested)"), SETUP, 1),
+        onoff("EnableCrashCamera", Lang.t("Камера аварии", "Crash camera"), Lang.t("Показ аварии со стороны (ключ не проверен)", "External crash camera (key untested)"), SETUP, 1),
         };
         exAll = new Ex[][] {exPost, exRange, exDrs, exFrame, exEngine, exCtl, exSys};
     }
@@ -360,7 +389,7 @@ public class LauncherActivity extends Activity {
     }
 
     private void open(Intent i) {
-        try { startActivity(i); } catch (Exception e) { say("Не удалось открыть: " + e.getMessage()); }
+        try { startActivity(i); } catch (Exception e) { say(Lang.t("Не удалось открыть: ", "Could not open: ") + e.getMessage()); }
     }
 
     private void openSettings(String action) {
@@ -369,7 +398,7 @@ public class LauncherActivity extends Activity {
 
     private void openShizuku() {
         Intent i = getPackageManager().getLaunchIntentForPackage(SHIZUKU_PKG);
-        if (i == null) { say("Shizuku не установлен."); return; }
+        if (i == null) { say(Lang.t("Shizuku не установлен.", "Shizuku is not installed.")); return; }
         open(i);
     }
 
@@ -382,7 +411,9 @@ public class LauncherActivity extends Activity {
         try {
             android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             cm.setPrimaryClip(android.content.ClipData.newPlainText("adb", adbGrantCmd()));
-            say("Команда скопирована. Выполните её на компьютере с подключённым телефоном, затем нажмите «Запросить».");
+            say(Lang.t(
+                "Команда скопирована. Выполните её на компьютере с подключённым телефоном, затем нажмите «Запросить».",
+                "Command copied. Run it on a computer with your phone connected, then tap \"Request\"."));
         } catch (Exception e) { say(adbGrantCmd()); }
     }
 
@@ -445,38 +476,51 @@ public class LauncherActivity extends Activity {
         if (!perm && !Fs.rootChecking()) showAccessBanner();
 
         boolean viaRoot = Fs.rootOk();
-        setupBody.addView(text("Лаунчеру нужен доступ к папке игры: через Shizuku или через root. Пройдите шаги сверху вниз.", 11, MUTED, false));
+        setupBody.addView(text(Lang.t(
+            "Лаунчеру нужен доступ к папке игры: через Shizuku или через root. Пройдите шаги сверху вниз.",
+            "The launcher needs access to the game folder via Shizuku or root. Follow the steps from top to bottom."), 11, MUTED, false));
         LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-1, dp(8));
         setupBody.addView(new View(this), gap);
 
         if (viaRoot) {
-            setupRow("Root-доступ получен", null, true, null, null);
+            setupRow(Lang.t("Root-доступ получен", "Root access granted"), null, true, null, null);
         } else {
-            setupRow("Есть root? Выдайте его лаунчеру",
-                Fs.rootChecking() ? "Проверяю root…" : "В Magisk/KernelSU/APatch разрешите root для «SR3 Лаунчер» и нажмите «Проверить». Тогда Shizuku не нужен",
-                false, "Проверить", new Act() { public void go() { Fs.retryRoot(); refreshSetup(); } });
-            setupRow("Или Shizuku установлен", "Скачайте приложение Shizuku (Google Play или GitHub)", shInst, "Скачать", new Act() { public void go() { downloadShizuku(); } });
+            setupRow(Lang.t("Есть root? Выдайте его лаунчеру", "Have root? Grant it to the launcher"),
+                Fs.rootChecking() ? Lang.t("Проверяю root…", "Checking root…")
+                    : Lang.t("В Magisk/KernelSU/APatch разрешите root для «Feral Лаунчер» и нажмите «Проверить». Тогда Shizuku не нужен",
+                        "In Magisk/KernelSU/APatch, grant root to \"Feral Launcher\" and tap \"Check\". Then Shizuku is not needed"),
+                false, Lang.t("Проверить", "Check"), new Act() { public void go() { Fs.retryRoot(); refreshSetup(); } });
+            setupRow(Lang.t("Или Shizuku установлен", "Or install Shizuku"),
+                Lang.t("Скачайте приложение Shizuku (Google Play или GitHub)", "Download the Shizuku app (Google Play or GitHub)"),
+                shInst, Lang.t("Скачать", "Download"), new Act() { public void go() { downloadShizuku(); } });
             if (!running) {
-                setupRow("Режим разработчика включён",
-                    "Настройки → О телефоне → «Номер сборки», нажмите 7 раз", dev, "О телефоне",
+                setupRow(Lang.t("Режим разработчика включён", "Developer options enabled"),
+                    Lang.t("Настройки → О телефоне → «Номер сборки», нажмите 7 раз", "Settings → About phone → tap \"Build number\" 7 times"),
+                    dev, Lang.t("О телефоне", "About phone"),
                     new Act() { public void go() { openSettings(Settings.ACTION_DEVICE_INFO_SETTINGS); } });
-                setupRow("Отладка включена (беспроводная или по USB)",
-                    "Для разработчиков → «Беспроводная отладка» (нужен Wi‑Fi) или «Отладка по USB»", adb, "Для разработчиков",
+                setupRow(Lang.t("Отладка включена (беспроводная или по USB)", "Debugging enabled (Wireless or USB)"),
+                    Lang.t("Для разработчиков → «Беспроводная отладка» (нужен Wi‑Fi) или «Отладка по USB»",
+                        "Developer options → \"Wireless debugging\" (requires Wi-Fi) or \"USB debugging\""),
+                    adb, Lang.t("Для разработчиков", "Developer options"),
                     new Act() { public void go() { openSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS); } });
             }
-            setupRow("Shizuku запущен",
-                "В Shizuku: «Запуск через беспроводную отладку» → «Сопряжение» → «Запустить». После перезагрузки телефона запускать снова",
-                running, "Открыть Shizuku", new Act() { public void go() { openShizuku(); } });
-            setupRow("Доступ лаунчеру выдан",
-                running ? "Нажмите «Разрешить» в окне Shizuku. Если окна нет, включите лаунчер в списке приложений Shizuku" : "Сначала запустите Shizuku",
-                perm, running ? "Запросить" : null, new Act() { public void go() { Fs.requestAccess(); refreshSetup(); } });
-            if (!perm) setupRow("…или выдайте доступ по ADB",
-                "Команда выдаст доступ без окна: " + adbGrantCmd(),
-                false, "Скопировать", new Act() { public void go() { copyAdbCmd(); } });
+            setupRow(Lang.t("Shizuku запущен", "Shizuku is running"),
+                Lang.t("В Shizuku: «Запуск через беспроводную отладку» → «Сопряжение» → «Запустить». После перезагрузки телефона запускать снова",
+                    "In Shizuku: \"Start via Wireless debugging\" → \"Pairing\" → \"Start\". Needs to be started again after a reboot"),
+                running, Lang.t("Открыть Shizuku", "Open Shizuku"), new Act() { public void go() { openShizuku(); } });
+            setupRow(Lang.t("Доступ лаунчеру выдан", "Launcher access granted"),
+                running ? Lang.t("Нажмите «Разрешить» в окне Shizuku. Если окна нет, включите лаунчер в списке приложений Shizuku",
+                    "Tap \"Allow\" in the Shizuku dialog. If no dialog appears, enable the launcher inside Shizuku's app list")
+                    : Lang.t("Сначала запустите Shizuku", "Start Shizuku first"),
+                perm, running ? Lang.t("Запросить", "Request") : null, new Act() { public void go() { Fs.requestAccess(); refreshSetup(); } });
+            if (!perm) setupRow(Lang.t("…или выдайте доступ по ADB", "…or grant access via ADB"),
+                Lang.t("Команда выдаст доступ без окна: ", "Command to grant access without a dialog: ") + adbGrantCmd(),
+                false, Lang.t("Скопировать", "Copy"), new Act() { public void go() { copyAdbCmd(); } });
         }
-        setupRow("Игра установлена", "Установите " + GAME_NAME, gameInst, null, null);
-        setupRow("Файл настроек игры создан",
-            "Запустите игру один раз до главного меню и закройте её", prefs, gameInst && perm ? "Запустить игру" : null,
+        setupRow(Lang.t("Игра установлена", "Game is installed"), Lang.t("Установите ", "Install ") + GAME_NAME, gameInst, null, null);
+        setupRow(Lang.t("Файл настроек игры создан", "Game config file created"),
+            Lang.t("Запустите игру один раз до главного меню и закройте её", "Launch the game once until the main menu and close it"),
+            prefs, gameInst && perm ? Lang.t("Запустить игру", "Launch game") : null,
             new Act() { public void go() { launchGameOnce(); } });
     }
 
@@ -520,7 +564,7 @@ public class LauncherActivity extends Activity {
                     boolean full = false;
                     try { full = e.special && Double.parseDouble(cur) >= 0.999; } catch (Exception ignored) { }
                     if (full) idx = e.defIndex;
-                    else { e.vals.add(cur); labels.add("Текущее: " + cur); idx = labels.size() - 1; }
+                    else { e.vals.add(cur); labels.add(Lang.t("Текущее: ", "Current: ") + cur); idx = labels.size() - 1; }
                 }
             }
             fillSpinner(e.spinner, labels, idx);
@@ -624,6 +668,7 @@ public class LauncherActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Lang.init(this);
         initGame(getIntent().getStringExtra("game"));
         launcherPrefs = getSharedPreferences(SR3 ? "sr3launcher" : "launcher_" + GAME, Context.MODE_PRIVATE);
         String dir = "/sdcard/Android/data/" + PKG + "/files/feral_app_support";
@@ -677,8 +722,8 @@ public class LauncherActivity extends Activity {
             r.setGravity(Gravity.CENTER_VERTICAL);
             LinearLayout names = new LinearLayout(LauncherActivity.this);
             names.setOrientation(LinearLayout.VERTICAL);
-            names.addView(text("Высота рендера", 15, TEXT, false));
-            names.addView(text("Меньше: больше FPS, но мягче картинка", 11, MUTED, false));
+            names.addView(text(Lang.t("Высота рендера", "Render height"), 15, TEXT, false));
+            names.addView(text(Lang.t("Меньше: больше FPS, но мягче картинка", "Lower: higher FPS, softer image"), 11, MUTED, false));
             r.addView(names, new LinearLayout.LayoutParams(0, -2, 1f));
             sp = new Spinner(LauncherActivity.this);
             r.addView(sp, new LinearLayout.LayoutParams(dp(250), -2));
@@ -735,27 +780,31 @@ public class LauncherActivity extends Activity {
 
     private void addResolutionCard(LinearLayout left) {
         // --- разрешение
-        LinearLayout cRes = card(left, "Разрешение рендера");
+        LinearLayout cRes = card(left, Lang.t("Разрешение рендера", "Render resolution"));
         resHeights = SR3 ? new int[] {nativeH, 1280, 1080, 720, 540} : new int[] {nativeH, 1280, 1080, 900, 800, 720, 540};
         baseRes = resHeights.length;
         resGroup = new ResGroup();
-        String[] names = SR3 ? new String[] {"Нативное", "1280p", "1080p", "720p", "540p"}
-            : new String[] {"Нативное", "1280p", "1080p", "900p", "800p", "720p", "540p"};
+        String nat = Lang.t("Нативное", "Native");
+        String[] names = SR3 ? new String[] {nat, "1280p", "1080p", "720p", "540p"}
+            : new String[] {nat, "1280p", "1080p", "900p", "800p", "720p", "540p"};
         for (int i = 0; i < resHeights.length; i++) {
             int w = widthFor(resHeights[i]);
             String label = names[i] + "   " + w + "×" + resHeights[i];
-            if (i == 0) label = "Нативное   " + nativeW + "×" + nativeH;
+            if (i == 0) label = nat + "   " + nativeW + "×" + nativeH;
             radio(resGroup, label, 100 + i);
         }
         cRes.addView(resGroup);
-        cRes.addView(text("Чем ниже разрешение, тем выше FPS и холоднее телефон. Нативное совпадает с 1280p, если экран 1280 пикселей по высоте.", 11, MUTED, false));
-        swDynRes = toggle(cRes, "Динамическое разрешение", "Игра сама снижает до 60–80% при просадках FPS");
+        cRes.addView(text(Lang.t(
+            "Чем ниже разрешение, тем выше FPS и холоднее телефон. Нативное совпадает с 1280p, если экран 1280 пикселей по высоте.",
+            "Lower resolution gives higher FPS and keeps the phone cooler. Native matches 1280p if your screen is 1280px tall."), 11, MUTED, false));
+        swDynRes = toggle(cRes, Lang.t("Динамическое разрешение", "Dynamic resolution"),
+            Lang.t("Игра сама снижает до 60–80% при просадках FPS", "Game automatically drops to 60–80% during FPS dips"));
 
     }
 
     private void addFpsCard(LinearLayout left) {
         // --- FPS
-        LinearLayout cFps = card(left, "Частота кадров и счётчик");
+        LinearLayout cFps = card(left, Lang.t("Частота кадров и счётчик", "Frame rate & counter"));
         List<Integer> rates = new ArrayList<Integer>();
         float maxHz = 60f;
         try {
@@ -771,8 +820,8 @@ public class LauncherActivity extends Activity {
         fpsRow.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout fn = new LinearLayout(this);
         fn.setOrientation(LinearLayout.VERTICAL);
-        fn.addView(text("Лимит кадров", 15, TEXT, false));
-        fn.addView(text("Выше 60 может греть телефон", 11, MUTED, false));
+        fn.addView(text(Lang.t("Лимит кадров", "FPS limit"), 15, TEXT, false));
+        fn.addView(text(Lang.t("Выше 60 может греть телефон", "Above 60 may heat up the phone"), 11, MUTED, false));
         fpsRow.addView(fn, new LinearLayout.LayoutParams(0, -2, 1f));
         fpsSpinner = new Spinner(this);
         fillSpinner(fpsSpinner, fpsLabels, 2);
@@ -781,46 +830,49 @@ public class LauncherActivity extends Activity {
         LinearLayout.LayoutParams frp = new LinearLayout.LayoutParams(-1, -2);
         frp.bottomMargin = dp(10);
         cFps.addView(fpsRow, frp);
-        cFps.addView(text("Счётчик FPS в игре", 15, TEXT, false));
+        cFps.addView(text(Lang.t("Счётчик FPS в игре", "In-game FPS counter"), 15, TEXT, false));
         hudGroup = new RadioGroup(this);
         hudGroup.setOrientation(RadioGroup.HORIZONTAL);
-        radio(hudGroup, "Выключен", 200);
-        radio(hudGroup, "Компактный", 201);
-        radio(hudGroup, "Полный", 202);
+        radio(hudGroup, Lang.t("Выключен", "Off"), 200);
+        radio(hudGroup, Lang.t("Компактный", "Compact"), 201);
+        radio(hudGroup, Lang.t("Полный", "Full"), 202);
         cFps.addView(hudGroup);
-        cFps.addView(text("Встроенная статистика движка: FPS, время кадра, нагрузка.", 11, MUTED, false));
+        cFps.addView(text(Lang.t("Встроенная статистика движка: FPS, время кадра, нагрузка.", "Built-in engine stats: FPS, frame time, load."), 11, MUTED, false));
 
     }
 
     private void addUpscalerCard(LinearLayout left) {
         // --- апскейлер движка
-        LinearLayout cUp = card(left, "Апскейлер игры");
+        LinearLayout cUp = card(left, Lang.t("Апскейлер игры", "Game upscaler"));
         LinearLayout upRow = new LinearLayout(this);
         upRow.setOrientation(LinearLayout.HORIZONTAL);
         upRow.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout un = new LinearLayout(this);
         un.setOrientation(LinearLayout.VERTICAL);
-        un.addView(text("Метод", 15, TEXT, false));
-        un.addView(text("Как игра растягивает картинку на экран при пониженном разрешении", 11, MUTED, false));
+        un.addView(text(Lang.t("Метод", "Method"), 15, TEXT, false));
+        un.addView(text(Lang.t("Как игра растягивает картинку на экран при пониженном разрешении", "How the game scales the image up when rendering below native"), 11, MUTED, false));
         upRow.addView(un, new LinearLayout.LayoutParams(0, -2, 1f));
         upTech = new Spinner(this);
         List<String> tl = new ArrayList<String>();
-        tl.add("0 (по умолчанию)"); tl.add("1"); tl.add("2"); tl.add("3"); tl.add("4");
+        tl.add(Lang.t("0 (по умолчанию)", "0 (default)")); tl.add("1"); tl.add("2"); tl.add("3"); tl.add("4");
         fillSpinner(upTech, tl, 0);
         upRow.addView(upTech, new LinearLayout.LayoutParams(dp(150), -2));
         cUp.addView(upRow);
-        cUp.addView(text("В движке есть билинейный, CAS и EASU/RCAS (как FSR 1). Какой номер какой метод, надёжно определить нельзя: сравните картинку на 540p по глазам.", 11, MUTED, false));
-        upSharpLabel = text("Резкость апскейлера: 50%", 15, TEXT, false);
+        cUp.addView(text(Lang.t(
+            "В движке есть билинейный, CAS и EASU/RCAS (как FSR 1). Какой номер какой метод, надёжно определить нельзя: сравните картинку на 540p по глазам.",
+            "The engine includes bilinear, CAS, and EASU/RCAS (like FSR 1). Which number maps to which method isn't certain: compare visually at 540p."), 11, MUTED, false));
+        upSharpLabel = text(Lang.t("Резкость апскейлера: 50%", "Upscaler sharpness: 50%"), 15, TEXT, false);
         cUp.addView(upSharpLabel);
         upSharpSeek = new SeekBar(this);
         upSharpSeek.setMax(100);
         upSharpSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s2, int p, boolean u) { upSharpLabel.setText("Резкость апскейлера: " + p + "%"); }
+            @Override public void onProgressChanged(SeekBar s2, int p, boolean u) { upSharpLabel.setText(Lang.t("Резкость апскейлера: ", "Upscaler sharpness: ") + p + "%"); }
             @Override public void onStartTrackingTouch(SeekBar s2) { }
             @Override public void onStopTrackingTouch(SeekBar s2) { }
         });
         cUp.addView(upSharpSeek);
-        swCasPs = toggle(cUp, "CAS через пиксельный шейдер", "Альтернативный режим резкости, может быть быстрее или медленнее");
+        swCasPs = toggle(cUp, Lang.t("CAS через пиксельный шейдер", "CAS via pixel shader"),
+            Lang.t("Альтернативный режим резкости, может быть быстрее или медленнее", "Alternative sharpening path, may be faster or slower"));
 
     }
 
@@ -845,19 +897,19 @@ public class LauncherActivity extends Activity {
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.addView(text(GAME_TITLE, 22, Color.WHITE, true));
-        titles.addView(text("Лаунчер: разрешение, графика, счётчик FPS и скрытые параметры игры", 13, MUTED, false));
+        titles.addView(text(Lang.t("Лаунчер: разрешение, графика, счётчик FPS и скрытые параметры игры", "Launcher: resolution, graphics, FPS counter, and hidden game options"), 13, MUTED, false));
         head.addView(titles, new LinearLayout.LayoutParams(0, -2, 1f));
         LinearLayout credit = new LinearLayout(this);
         credit.setOrientation(LinearLayout.VERTICAL);
         credit.setGravity(Gravity.END);
-        credit.addView(text("Автор: Tsifrokayf", 13, TEXT, false));
+        credit.addView(text(Lang.t("Автор: Tsifrokayf", "Author: Tsifrokayf"), 13, TEXT, false));
         TextView gh = text("github.com/Tsifrokayf", 13, ACCENT, true);
         gh.setPaintFlags(gh.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
         gh.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/Tsifrokayf")));
-                } catch (Exception e) { say("Не удалось открыть ссылку"); }
+                } catch (Exception e) { say(Lang.t("Не удалось открыть ссылку", "Could not open link")); }
             }
         });
         credit.addView(gh);
@@ -886,7 +938,7 @@ public class LauncherActivity extends Activity {
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         // --- первичная настройка: проверка Shizuku, отладки и игры
-        setupCard = card(left, "Первичная настройка");
+        setupCard = card(left, Lang.t("Первичная настройка", "Initial setup"));
         setupBody = new LinearLayout(this);
         setupBody.setOrientation(LinearLayout.VERTICAL);
         setupCard.addView(setupBody);
@@ -894,13 +946,13 @@ public class LauncherActivity extends Activity {
         if (SR3) {
         // --- авто-подбор по железу
         hw = Hw.detect(this);
-        LinearLayout cAuto = card(left, "Подбор под ваше железо");
+        LinearLayout cAuto = card(left, Lang.t("Подбор под ваше железо", "Auto-tune for your hardware"));
         hwText = text(hw.describe(), 12, MUTED, false);
         cAuto.addView(hwText);
         LinearLayout autoRow = new LinearLayout(this);
         autoRow.setOrientation(LinearLayout.HORIZONTAL);
-        Button a60 = button("Авто · 60 FPS", false);
-        Button a30 = button("Авто · 30 FPS", false);
+        Button a60 = button(Lang.t("Авто · 60 FPS", "Auto · 60 FPS"), false);
+        Button a30 = button(Lang.t("Авто · 30 FPS", "Auto · 30 FPS"), false);
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, -2, 1f);
         ap.topMargin = dp(8);
         ap.rightMargin = dp(6);
@@ -909,18 +961,21 @@ public class LauncherActivity extends Activity {
         ap2.topMargin = dp(8);
         autoRow.addView(a30, ap2);
         cAuto.addView(autoRow);
-        cAuto.addView(text("Стартовые значения по классу GPU. Это не замер: после подбора проверьте в игре со счётчиком FPS и поправьте вручную.", 11, MUTED, false));
-        cAuto.addView(text("Пресеты графики (FPS-лимит не меняют):", 12, TEXT, false));
+        cAuto.addView(text(Lang.t(
+            "Стартовые значения по классу GPU. Это не замер: после подбора проверьте в игре со счётчиком FPS и поправьте вручную.",
+            "Starting values based on GPU tier. Not a benchmark: test in-game with the FPS counter and adjust manually."), 11, MUTED, false));
+        cAuto.addView(text(Lang.t("Пресеты графики (FPS-лимит не меняют):", "Graphics presets (do not change FPS limit):"), 12, TEXT, false));
         LinearLayout presetRow = new LinearLayout(this);
         presetRow.setOrientation(LinearLayout.HORIZONTAL);
-        for (int i = 0; i < PRESET_NAMES.length; i++) {
+        String[] pNames = presetNames();
+        for (int i = 0; i < pNames.length; i++) {
             final int pi = i;
-            Button pb = button(PRESET_NAMES[i], false);
+            Button pb = button(pNames[i], false);
             pb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             pb.setPadding(dp(4), dp(8), dp(4), dp(8));
             LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(0, -2, 1f);
             pp.topMargin = dp(6);
-            if (i < PRESET_NAMES.length - 1) pp.rightMargin = dp(4);
+            if (i < pNames.length - 1) pp.rightMargin = dp(4);
             presetRow.addView(pb, pp);
             pb.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { applyPreset(pi); } });
         }
@@ -935,34 +990,34 @@ public class LauncherActivity extends Activity {
         addUpscalerCard(left);
 
         // --- графика
-        LinearLayout cGfx = card(right, "Графика");
+        LinearLayout cGfx = card(right, Lang.t("Графика", "Graphics"));
         for (Opt o : opts) addOptRow(cGfx, o);
 
-        LinearLayout cMore = card(right, "Резкость и текстуры");
-        sharpLabel = text("Резкость (CAS): 5%", 15, TEXT, false);
+        LinearLayout cMore = card(right, Lang.t("Резкость и текстуры", "Sharpness & textures"));
+        sharpLabel = text(Lang.t("Резкость (CAS): 5%", "Sharpness (CAS): 5%"), 15, TEXT, false);
         cMore.addView(sharpLabel);
         sharpSeek = new SeekBar(this);
         sharpSeek.setMax(100);
         sharpSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int p, boolean u) { sharpLabel.setText("Резкость (CAS): " + p + "%"); }
+            @Override public void onProgressChanged(SeekBar s, int p, boolean u) { sharpLabel.setText(Lang.t("Резкость (CAS): ", "Sharpness (CAS): ") + p + "%"); }
             @Override public void onStartTrackingTouch(SeekBar s) { }
             @Override public void onStopTrackingTouch(SeekBar s) { }
         });
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
         sp.bottomMargin = dp(10);
         cMore.addView(sharpSeek, sp);
-        swCube = toggle(cMore, "Кубические отражения", "Отражения окружения на металле и стекле");
-        swHiRes = toggle(cMore, "Текстуры персонажей высокого разрешения", "Чёткие лица и одежда, больше видеопамяти");
+        swCube = toggle(cMore, Lang.t("Кубические отражения", "Cubemap reflections"), Lang.t("Отражения окружения на металле и стекле", "Environment reflections on metal and glass"));
+        swHiRes = toggle(cMore, Lang.t("Текстуры персонажей высокого разрешения", "High-res character textures"), Lang.t("Чёткие лица и одежда, больше видеопамяти", "Sharper faces and clothing, uses more VRAM"));
 
         // --- дополнительные параметры (скрытые в игре)
         exMin.special = true; exMax.special = true;
-        addExCard(left, "Пост-обработка", exPost);
-        addExCard(left, "Дальность прорисовки и отражения", exRange);
-        addExCard(left, "Динамическое разрешение: тонко", exDrs);
-        addExCard(right, "Менеджер кадров", exFrame);
-        addExCard(right, "Движок и потоки (риск сбоев)", exEngine);
-        addExCard(right, "Управление", exCtl);
-        addExCard(right, "Система", exSys);
+        addExCard(left, Lang.t("Пост-обработка", "Post-processing"), exPost);
+        addExCard(left, Lang.t("Дальность прорисовки и отражения", "Draw distance & reflections"), exRange);
+        addExCard(left, Lang.t("Динамическое разрешение: тонко", "Dynamic resolution: advanced"), exDrs);
+        addExCard(right, Lang.t("Менеджер кадров", "Frame rate manager"), exFrame);
+        addExCard(right, Lang.t("Движок и потоки (риск сбоев)", "Engine & threads (crash risk)"), exEngine);
+        addExCard(right, Lang.t("Управление", "Controls"), exCtl);
+        addExCard(right, Lang.t("Система", "System"), exSys);
 
         } else {
             buildOtherBody(left, right);
@@ -977,9 +1032,9 @@ public class LauncherActivity extends Activity {
         bar.setPadding(dp(24), dp(10), dp(24), dp(12));
         status = text("", 12, MUTED, false);
         bar.addView(status, new LinearLayout.LayoutParams(0, -2, 1f));
-        Button reset = button("Вернуть исходные", false);
-        Button save = button("Сохранить", false);
-        Button play = button("▶  ИГРАТЬ", true);
+        Button reset = button(Lang.t("Вернуть исходные", "Restore defaults"), false);
+        Button save = button(Lang.t("Сохранить", "Save"), false);
+        Button play = button(Lang.t("▶  ИГРАТЬ", "▶  PLAY"), true);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
         bp.leftMargin = dp(10);
         bar.addView(reset, bp);
@@ -988,7 +1043,7 @@ public class LauncherActivity extends Activity {
         root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
 
         reset.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { restoreBackup(); } });
-        save.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { if (applyToFile()) say("Настройки сохранены"); } });
+        save.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { if (applyToFile()) say(Lang.t("Настройки сохранены", "Settings saved")); } });
         play.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { play(); } });
 
         setContentView(root);
@@ -1003,10 +1058,12 @@ public class LauncherActivity extends Activity {
     private boolean updBusy;
 
     private void buildUpdateCard(LinearLayout parent) {
-        LinearLayout c = card(parent, "Обновления");
-        updInfo = text("Установлена версия " + BuildConfig.VERSION_NAME + ". Новые версии берутся из GitHub Releases.", 12, MUTED, false);
+        LinearLayout c = card(parent, Lang.t("Обновления", "Updates"));
+        updInfo = text(Lang.t(
+            "Установлена версия " + BuildConfig.VERSION_NAME + ". Новые версии берутся из GitHub Releases.",
+            "Installed version " + BuildConfig.VERSION_NAME + ". New versions come from GitHub Releases."), 12, MUTED, false);
         c.addView(updInfo);
-        updBtn = button("Проверить обновления", false);
+        updBtn = button(Lang.t("Проверить обновления", "Check for updates"), false);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
         bp.topMargin = dp(8);
         c.addView(updBtn, bp);
@@ -1023,7 +1080,7 @@ public class LauncherActivity extends Activity {
                 else checkUpdate(false);
             }
         });
-        TextView link = text("Страница релизов на GitHub", 12, ACCENT, false);
+        TextView link = text(Lang.t("Страница релизов на GitHub", "GitHub Releases page"), 12, ACCENT, false);
         link.setPadding(0, dp(8), 0, 0);
         link.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -1037,7 +1094,7 @@ public class LauncherActivity extends Activity {
     private void checkUpdate(final boolean silent) {
         if (updBusy || updInfo == null) return;
         updBusy = true;
-        if (!silent) updInfo.setText("Проверяю…");
+        if (!silent) updInfo.setText(Lang.t("Проверяю…", "Checking…"));
         new Thread(new Runnable() {
             @Override public void run() {
                 Updater.Release r = null;
@@ -1049,19 +1106,24 @@ public class LauncherActivity extends Activity {
                     @Override public void run() {
                         updBusy = false;
                         if (rel == null) {
-                            if (!silent) updInfo.setText("Не удалось проверить: " + error);
+                            if (!silent) updInfo.setText(Lang.t("Не удалось проверить: ", "Failed to check: ") + error);
                             return;
                         }
                         updRel = rel;
                         if (Updater.newer(rel.tag, BuildConfig.VERSION_NAME)) {
                             String n = rel.notes.trim();
                             if (n.length() > 300) n = n.substring(0, 300) + "…";
-                            updInfo.setText("Доступна версия " + rel.tag + " (у вас " + BuildConfig.VERSION_NAME + ")." + (n.length() > 0 ? "\n" + n : "")
-                                + (rel.apkUrl.length() == 0 ? "\nВ релизе нет APK, откройте страницу релизов." : ""));
-                            if (rel.apkUrl.length() > 0) updBtn.setText("Скачать и установить " + rel.tag);
-                            say("Доступно обновление лаунчера: " + rel.tag);
+                            updInfo.setText(Lang.t(
+                                "Доступна версия " + rel.tag + " (у вас " + BuildConfig.VERSION_NAME + ").",
+                                "Version " + rel.tag + " available (current: " + BuildConfig.VERSION_NAME + ").")
+                                + (n.length() > 0 ? "\n" + n : "")
+                                + (rel.apkUrl.length() == 0 ? Lang.t("\nВ релизе нет APK, откройте страницу релизов.", "\nNo APK in this release, open the Releases page.") : ""));
+                            if (rel.apkUrl.length() > 0) updBtn.setText(Lang.t("Скачать и установить ", "Download & install ") + rel.tag);
+                            say(Lang.t("Доступно обновление лаунчера: ", "Launcher update available: ") + rel.tag);
                         } else if (!silent) {
-                            updInfo.setText("У вас последняя версия (" + BuildConfig.VERSION_NAME + "). На GitHub: " + rel.tag + ".");
+                            updInfo.setText(Lang.t(
+                                "У вас последняя версия (" + BuildConfig.VERSION_NAME + "). На GitHub: " + rel.tag + ".",
+                                "You have the latest version (" + BuildConfig.VERSION_NAME + "). On GitHub: " + rel.tag + "."));
                         }
                     }
                 });
@@ -1073,7 +1135,7 @@ public class LauncherActivity extends Activity {
         if (updBusy || updRel == null) return;
         updBusy = true;
         updBtn.setEnabled(false);
-        updInfo.setText("Скачиваю " + updRel.tag + "…");
+        updInfo.setText(Lang.t("Скачиваю ", "Downloading ") + updRel.tag + "…");
         updProg.setProgress(0);
         updProg.setVisibility(View.VISIBLE);
         final String url = updRel.apkUrl;
@@ -1083,7 +1145,7 @@ public class LauncherActivity extends Activity {
                 try {
                     Updater.download(url, ApkProvider.apk(LauncherActivity.this).getParentFile(), new Updater.Progress() {
                         @Override public void onProgress(final int pct) {
-                            handler.post(new Runnable() { @Override public void run() { updInfo.setText("Скачиваю… " + pct + "%"); updProg.setProgress(pct); } });
+                            handler.post(new Runnable() { @Override public void run() { updInfo.setText(Lang.t("Скачиваю… ", "Downloading… ") + pct + "%"); updProg.setProgress(pct); } });
                         }
                     });
                 } catch (Exception e) { err = e.getMessage() == null ? e.toString() : e.getMessage(); }
@@ -1093,7 +1155,7 @@ public class LauncherActivity extends Activity {
                         updBusy = false;
                         updBtn.setEnabled(true);
                         updProg.setVisibility(View.GONE);
-                        if (error != null) { updInfo.setText("Не удалось скачать: " + error); return; }
+                        if (error != null) { updInfo.setText(Lang.t("Не удалось скачать: ", "Download failed: ") + error); return; }
                         installUpdate();
                     }
                 });
@@ -1103,7 +1165,9 @@ public class LauncherActivity extends Activity {
 
     private void installUpdate() {
         if (!getPackageManager().canRequestPackageInstalls()) {
-            updInfo.setText("Разрешите этому приложению установку обновлений в открывшемся окне и снова нажмите кнопку.");
+            updInfo.setText(Lang.t(
+                "Разрешите этому приложению установку обновлений в открывшемся окне и снова нажмите кнопку.",
+                "Allow this app to install updates in the opened settings screen, then tap the button again."));
             try {
                 startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + getPackageName())));
             } catch (Exception ignored) { }
@@ -1114,9 +1178,11 @@ public class LauncherActivity extends Activity {
             i.setDataAndType(ApkProvider.uri(this), "application/vnd.android.package-archive");
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
-            updInfo.setText("Файл скачан, подтвердите установку в окне системы.");
+            updInfo.setText(Lang.t(
+                "Файл скачан, подтвердите установку в окне системы.",
+                "File downloaded, confirm installation in the system dialog."));
         } catch (Exception e) {
-            updInfo.setText("Не удалось открыть установщик: " + e.getMessage());
+            updInfo.setText(Lang.t("Не удалось открыть установщик: ", "Could not open installer: ") + e.getMessage());
         }
     }
 
@@ -1127,9 +1193,15 @@ public class LauncherActivity extends Activity {
     private Perf.Info perfI;
     private boolean perfLoading;
     private List<String[]> perfCoreOpts = new ArrayList<String[]>();
-    private static final String[] ZRAM_LABELS = {"Не менять", "2 ГБ", "3 ГБ", "4 ГБ", "6 ГБ", "8 ГБ"};
+    private static String[] zramLabels() {
+        return Lang.isRu()
+            ? new String[] {"Не менять", "2 ГБ", "3 ГБ", "4 ГБ", "6 ГБ", "8 ГБ"}
+            : new String[] {"Unchanged", "2 GB", "3 GB", "4 GB", "6 GB", "8 GB"};
+    }
     private static final long[] ZRAM_GB = {0, 2, 3, 4, 6, 8};
-    private static final String[] SWP_LABELS = {"Не менять", "20", "60", "100", "150", "190"};
+    private static String[] swpLabels() {
+        return new String[] {Lang.t("Не менять", "Unchanged"), "20", "60", "100", "150", "190"};
+    }
     private static final int[] SWP_VAL = {-1, 20, 60, 100, 150, 190};
 
     private void perfRow(LinearLayout c, String title, String hint, Spinner sp) {
@@ -1148,34 +1220,36 @@ public class LauncherActivity extends Activity {
     }
 
     private void buildPerfCard(LinearLayout parent) {
-        LinearLayout c = card(parent, "Производительность (нужен root)");
-        perfInfo = text("Нужен root: выдайте его лаунчеру в карточке «Первичная настройка».", 12, MUTED, false);
+        LinearLayout c = card(parent, Lang.t("Производительность (нужен root)", "Performance (root required)"));
+        perfInfo = text(Lang.t(
+            "Нужен root: выдайте его лаунчеру в карточке «Первичная настройка».",
+            "Root required: grant it to the launcher in the \"Initial setup\" card."), 12, MUTED, false);
         c.addView(perfInfo);
         perfReport = text("", 11, MUTED, false);
         c.addView(perfReport);
         perfCore = new Spinner(this); perfPrio = new Spinner(this); perfZram = new Spinner(this); perfSwp = new Spinner(this);
         List<String> l0 = new ArrayList<String>();
-        l0.add("Все ядра (не менять)");
+        l0.add(Lang.t("Все ядра (не менять)", "All cores (unchanged)"));
         fillSpinner(perfCore, l0, 0);
-        perfRow(c, "Ядра для игры", "Привязка потоков игры к ядрам. Применяется при запуске", perfCore);
+        perfRow(c, Lang.t("Ядра для игры", "CPU cores for game"), Lang.t("Привязка потоков игры к ядрам. Применяется при запуске", "Pin game threads to selected cores. Applied on launch"), perfCore);
         List<String> pr = new ArrayList<String>();
-        for (String x : Perf.PRIO_LABELS) pr.add(x);
+        for (String x : Perf.prioLabels()) pr.add(x);
         fillSpinner(perfPrio, pr, launcherPrefs.getInt("perf_prio", 0));
-        perfRow(c, "Приоритет игры", "Планировщику важнее потоки игры. Применяется при запуске", perfPrio);
+        perfRow(c, Lang.t("Приоритет игры", "Game priority"), Lang.t("Планировщику важнее потоки игры. Применяется при запуске", "Scheduler favors game threads. Applied on launch"), perfPrio);
         List<String> zl = new ArrayList<String>();
-        for (String x : ZRAM_LABELS) zl.add(x);
+        for (String x : zramLabels()) zl.add(x);
         fillSpinner(perfZram, zl, 0);
-        perfRow(c, "Размер подкачки (zram)", "Сжатая подкачка в ОЗУ. Действует до перезагрузки", perfZram);
+        perfRow(c, Lang.t("Размер подкачки (zram)", "Swap size (zram)"), Lang.t("Сжатая подкачка в ОЗУ. Действует до перезагрузки", "Compressed swap in RAM. Lasts until reboot"), perfZram);
         List<String> sl = new ArrayList<String>();
-        for (String x : SWP_LABELS) sl.add(x);
+        for (String x : swpLabels()) sl.add(x);
         fillSpinner(perfSwp, sl, 0);
-        perfRow(c, "Склонность к подкачке (swappiness)", "Больше: система охотнее выгружает память в подкачку", perfSwp);
+        perfRow(c, Lang.t("Склонность к подкачке (swappiness)", "Swap tendency (swappiness)"), Lang.t("Больше: система охотнее выгружает память в подкачку", "Higher: system swaps memory out more aggressively"), perfSwp);
 
         LinearLayout btns = new LinearLayout(this);
         btns.setOrientation(LinearLayout.HORIZONTAL);
-        Button apply = button("Применить подкачку", false);
-        Button undo = button("Вернуть подкачку", false);
-        Button now = button("Ядра и приоритет — к запущенной игре", false);
+        Button apply = button(Lang.t("Применить подкачку", "Apply swap"), false);
+        Button undo = button(Lang.t("Вернуть подкачку", "Restore swap"), false);
+        Button now = button(Lang.t("Ядра и приоритет — к запущенной игре", "Apply cores & priority to running game"), false);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, -2, 1f);
         bp.rightMargin = dp(6);
         btns.addView(apply, bp);
@@ -1184,7 +1258,9 @@ public class LauncherActivity extends Activity {
         tp.topMargin = dp(10);
         c.addView(btns, tp);
         c.addView(now, tp);
-        c.addView(text("Настройки ядер и приоритета запоминаются и применяются при каждом запуске игры из лаунчера. Подкачка меняется сразу, после перезагрузки телефона возвращается как была.", 11, MUTED, false));
+        c.addView(text(Lang.t(
+            "Настройки ядер и приоритета запоминаются и применяются при каждом запуске игры из лаунчера. Подкачка меняется сразу, после перезагрузки телефона возвращается как была.",
+            "Core and priority settings are saved and applied every time you launch the game from the launcher. Swap changes apply immediately and reset after reboot."), 11, MUTED, false));
 
         apply.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { perfApplySwap(false); } });
         undo.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { perfApplySwap(true); } });
@@ -1200,7 +1276,7 @@ public class LauncherActivity extends Activity {
                 final String r = Fs.suOut("cat /data/local/tmp/sr3l_perf.txt 2>/dev/null");
                 handler.post(new Runnable() {
                     @Override public void run() {
-                        if (r != null && r.trim().length() > 0) perfReport.setText("Последний запуск: " + r.trim());
+                        if (r != null && r.trim().length() > 0) perfReport.setText(Lang.t("Последний запуск: ", "Last launch: ") + r.trim());
                     }
                 });
             }
@@ -1217,7 +1293,7 @@ public class LauncherActivity extends Activity {
                 handler.post(new Runnable() {
                     @Override public void run() {
                         perfLoading = false;
-                        if (!in.ok) { perfInfo.setText("Не удалось прочитать данные системы через root."); return; }
+                        if (!in.ok) { perfInfo.setText(Lang.t("Не удалось прочитать данные системы через root.", "Failed to read system info via root.")); return; }
                         perfI = in;
                         perfInfo.setText(in.describe());
                         perfCoreOpts = Perf.coreOptions(in);
@@ -1255,36 +1331,36 @@ public class LauncherActivity extends Activity {
     }
 
     private void perfApplyNow() {
-        if (!Fs.rootOk()) { say("Нужен root"); return; }
-        if (perfI == null) { say("Данные о ядрах ещё не прочитаны"); return; }
+        if (!Fs.rootOk()) { say(Lang.t("Нужен root", "Root required")); return; }
+        if (perfI == null) { say(Lang.t("Данные о ядрах ещё не прочитаны", "CPU core info not loaded yet")); return; }
         perfSavePrefs();
         final String mask = Perf.mask(perfI, perfCoreKey());
         final int nice = Perf.PRIO_NICE[Math.max(0, Math.min(Perf.PRIO_NICE.length - 1, perfPrio.getSelectedItemPosition()))];
-        if (mask == null && nice == 0) { say("Выберите ядра или приоритет, отличные от значений по умолчанию"); return; }
-        say("Применяю к запущенной игре…");
+        if (mask == null && nice == 0) { say(Lang.t("Выберите ядра или приоритет, отличные от значений по умолчанию", "Select cores or priority different from defaults")); return; }
+        say(Lang.t("Применяю к запущенной игре…", "Applying to running game…"));
         new Thread(new Runnable() {
             @Override public void run() {
                 String out = Fs.suOut(Perf.script(PKG, mask, nice, 2, 1, true));
-                final String msg = out == null ? "Не удалось выполнить через root"
-                    : out.contains("NOPID") ? "Игра не запущена: запустите её и нажмите снова" : out.trim();
+                final String msg = out == null ? Lang.t("Не удалось выполнить через root", "Failed to run via root")
+                    : out.contains("NOPID") ? Lang.t("Игра не запущена: запустите её и нажмите снова", "Game is not running: launch it and try again") : out.trim();
                 handler.post(new Runnable() { @Override public void run() { say(msg); } });
             }
         }, "perf-now").start();
     }
 
     private void perfApplySwap(final boolean undo) {
-        if (!Fs.rootOk()) { say("Нужен root"); return; }
-        if (perfI == null) { say("Данные системы ещё не прочитаны"); return; }
+        if (!Fs.rootOk()) { say(Lang.t("Нужен root", "Root required")); return; }
+        if (perfI == null) { say(Lang.t("Данные системы ещё не прочитаны", "System info not loaded yet")); return; }
         final int zi = Math.max(0, perfZram.getSelectedItemPosition());
         final int si = Math.max(0, perfSwp.getSelectedItemPosition());
-        if (!undo && zi == 0 && si == 0) { say("Выберите размер подкачки или swappiness"); return; }
+        if (!undo && zi == 0 && si == 0) { say(Lang.t("Выберите размер подкачки или swappiness", "Select a swap size or swappiness value")); return; }
         // исходные значения запоминаем один раз, до первого изменения
         if (!launcherPrefs.contains("orig_zram")) {
             launcherPrefs.edit().putLong("orig_zram", perfI.zramBytes).putInt("orig_swp", perfI.swappiness).apply();
         }
         final long origZ = launcherPrefs.getLong("orig_zram", perfI.zramBytes);
         final int origS = launcherPrefs.getInt("orig_swp", perfI.swappiness);
-        say(undo ? "Возвращаю подкачку…" : "Меняю подкачку…");
+        say(undo ? Lang.t("Возвращаю подкачку…", "Restoring swap…") : Lang.t("Меняю подкачку…", "Changing swap…"));
         new Thread(new Runnable() {
             @Override public void run() {
                 StringBuilder res = new StringBuilder();
@@ -1293,14 +1369,16 @@ public class LauncherActivity extends Activity {
                 if (wantZ > 0 && wantZ != cur.zramBytes && cur.zramBytes > 0) {
                     long used = cur.swapTotalKb - cur.swapFreeKb;
                     if (cur.memAvailKb < used + 400L * 1024) {
-                        res.append("Мало свободной памяти, чтобы пересоздать подкачку (занято ").append(used / 1024).append(" МБ). Закройте приложения и повторите. ");
+                        res.append(Lang.t("Мало свободной памяти, чтобы пересоздать подкачку (занято ", "Not enough free memory to recreate swap (used "))
+                            .append(used / 1024).append(Lang.t(" МБ). Закройте приложения и повторите. ", " MB). Close some apps and try again. "));
                         wantZ = 0;
                     } else {
                         String out = Fs.suOut(Perf.swapScript(wantZ, cur.zramBytes));
-                        res.append(out != null && out.contains("OK") ? "Подкачка: " + String.format(java.util.Locale.US, "%.1f", wantZ / 1073741824.0) + " ГБ. "
-                            : out != null && out.contains("NOZRAM") ? "На этом устройстве нет zram0. "
-                            : out != null && out.contains("NOSWAPOFF") ? "Не удалось отключить подкачку. "
-                            : "Не удалось сменить размер, прежний возвращён. ");
+                        res.append(out != null && out.contains("OK")
+                            ? Lang.t("Подкачка: ", "Swap: ") + String.format(java.util.Locale.US, "%.1f", wantZ / 1073741824.0) + Lang.t(" ГБ. ", " GB. ")
+                            : out != null && out.contains("NOZRAM") ? Lang.t("На этом устройстве нет zram0. ", "This device has no zram0. ")
+                            : out != null && out.contains("NOSWAPOFF") ? Lang.t("Не удалось отключить подкачку. ", "Failed to disable swap. ")
+                            : Lang.t("Не удалось сменить размер, прежний возвращён. ", "Failed to resize swap, previous size restored. "));
                     }
                 }
                 int wantS = undo ? origS : SWP_VAL[si];
@@ -1322,9 +1400,10 @@ public class LauncherActivity extends Activity {
 
     private boolean noAccessShown;
 
-    private void say(String s) {
+    private void say(String s) { say(s, false); }
+
+    private void say(String s, boolean bad) {
         status.setText(s);
-        boolean bad = s != null && s.startsWith("Нет доступа");
         status.clearAnimation();
         if (bad) {
             status.setTextColor(0xFFFF3B4E);
@@ -1344,8 +1423,9 @@ public class LauncherActivity extends Activity {
     private void showAccessBanner() {
         if (noAccessShown || isFinishing()) return;
         noAccessShown = true;
-        String guide = "Лаунчер правит файл настроек игры, а Android не даёт обычным приложениям писать в папку другого приложения. Нужен один из двух способов:\n\n"
-            + "ВАРИАНТ A: root\nЕсли у вас Magisk, KernelSU или APatch, выдайте root-доступ приложению «SR3 Лаунчер» и нажмите «Проверить root».\n\n"
+        String guide = Lang.t(
+            "Лаунчер правит файл настроек игры, а Android не даёт обычным приложениям писать в папку другого приложения. Нужен один из двух способов:\n\n"
+            + "ВАРИАНТ A: root\nЕсли у вас Magisk, KernelSU или APatch, выдайте root-доступ приложению «Feral Лаунчер» и нажмите «Проверить root».\n\n"
             + "ВАРИАНТ B: Shizuku (без root)\n"
             + "1. Установите Shizuku (кнопка «Скачать Shizuku»).\n"
             + "2. Настройки → О телефоне → «Номер сборки», нажмите 7 раз (режим разработчика).\n"
@@ -1353,18 +1433,28 @@ public class LauncherActivity extends Activity {
             + "4. В Shizuku: «Запуск через беспроводную отладку» → «Сопряжение», введите код из настроек, затем «Запустить».\n"
             + "5. Вернитесь в лаунчер и нажмите «Разрешить» в окне Shizuku.\n"
             + "   Вместо окна можно выдать доступ с компьютера: " + adbGrantCmd() + "\n\n"
-            + "Без root Shizuku придётся запускать заново после перезагрузки телефона.";
+            + "Без root Shizuku придётся запускать заново после перезагрузки телефона.",
+            "The launcher edits the game's preferences file, and Android does not allow regular apps to write into another app's folder. You need one of two options:\n\n"
+            + "OPTION A: root\nIf you use Magisk, KernelSU, or APatch, grant root access to \"Feral Launcher\" and tap \"Check root\".\n\n"
+            + "OPTION B: Shizuku (no root)\n"
+            + "1. Install Shizuku (\"Download Shizuku\" button).\n"
+            + "2. Settings → About phone → tap \"Build number\" 7 times (Developer options).\n"
+            + "3. Developer options → enable \"Wireless debugging\" (requires Wi-Fi).\n"
+            + "4. In Shizuku: \"Start via Wireless debugging\" → \"Pairing\", enter the code from Settings, then tap \"Start\".\n"
+            + "5. Return to the launcher and tap \"Allow\" in the Shizuku dialog.\n"
+            + "   Alternatively, grant access from a computer: " + adbGrantCmd() + "\n\n"
+            + "Without root, Shizuku must be started again after rebooting your phone.");
         final boolean shHere = pkgInstalled(SHIZUKU_PKG);
         new AlertDialog.Builder(this)
-            .setTitle("Нет доступа к файлам игры")
+            .setTitle(Lang.t("Нет доступа к файлам игры", "No access to game files"))
             .setMessage(guide)
-            .setPositiveButton(shHere ? "Открыть Shizuku" : "Скачать Shizuku", new android.content.DialogInterface.OnClickListener() {
+            .setPositiveButton(shHere ? Lang.t("Открыть Shizuku", "Open Shizuku") : Lang.t("Скачать Shizuku", "Download Shizuku"), new android.content.DialogInterface.OnClickListener() {
                 public void onClick(android.content.DialogInterface d, int w) { if (shHere) openShizuku(); else downloadShizuku(); }
             })
-            .setNeutralButton("Проверить root", new android.content.DialogInterface.OnClickListener() {
+            .setNeutralButton(Lang.t("Проверить root", "Check root"), new android.content.DialogInterface.OnClickListener() {
                 public void onClick(android.content.DialogInterface d, int w) { Fs.retryRoot(); refreshSetup(); }
             })
-            .setNegativeButton("Позже", null)
+            .setNegativeButton(Lang.t("Позже", "Later"), null)
             .show();
     }
 
@@ -1410,7 +1500,13 @@ public class LauncherActivity extends Activity {
         }
         String xml = readXml();
         if (xml == null) {
-            say(Fs.ready() ? "Файл настроек ещё не создан. Запустите игру один раз, затем откройте лаунчер снова." : "Нет доступа к файлам игры (нужен root или Shizuku). Пройдите шаги в карточке «Первичная настройка».");
+            if (Fs.ready()) {
+                say(Lang.t("Файл настроек ещё не создан. Запустите игру один раз, затем откройте лаунчер снова.",
+                    "Config file not created yet. Launch the game once, then reopen the launcher."));
+            } else {
+                say(Lang.t("Нет доступа к файлам игры (нужен root или Shizuku). Пройдите шаги в карточке «Первичная настройка».",
+                    "No access to game files (root or Shizuku required). Follow the steps in the \"Initial setup\" card."), true);
+            }
             resGroup.check(100);
             hudGroup.check(200);
             for (Opt o : opts) {
@@ -1434,7 +1530,7 @@ public class LauncherActivity extends Activity {
         if (sel < 0) for (int i = 0; i < resHeights.length; i++) if (resHeights[i] == h) { sel = i; break; }
         if (sel < 0) {
             // нестандартная высота: добавляем отдельный пункт
-            RadioButton r = radio(resGroup, "Текущее   " + widthFor(h) + "×" + h, 110);
+            RadioButton r = radio(resGroup, Lang.t("Текущее   ", "Current   ") + widthFor(h) + "×" + h, 110);
             int[] n = new int[resHeights.length + 1];
             System.arraycopy(resHeights, 0, n, 0, resHeights.length);
             n[resHeights.length] = h;
@@ -1467,7 +1563,7 @@ public class LauncherActivity extends Activity {
             if (cur != null) {
                 idx = -1;
                 for (int i = 0; i < o.values.length; i++) if (sameValue(o.values[i], cur, o.type)) { idx = i; break; }
-                if (idx < 0) { o.vals.add(cur); labels.add("Текущее: " + cur); idx = labels.size() - 1; }
+                if (idx < 0) { o.vals.add(cur); labels.add(Lang.t("Текущее: ", "Current: ") + cur); idx = labels.size() - 1; }
             }
             fillSpinner(o.spinner, labels, idx);
         }
@@ -1485,7 +1581,9 @@ public class LauncherActivity extends Activity {
         upSharpSeek.setProgress((int) Math.round(us * 100));
         swCasPs.setChecked("1".equals(PrefsEditor.getInKey(xml, "CASUsePixelShader", up)));
         loadExtras(xml);
-        say(Fs.exists(bakPath) ? "Исходные настройки сохранены, их можно вернуть." : "Настройки загружены.");
+        say(Fs.exists(bakPath)
+            ? Lang.t("Исходные настройки сохранены, их можно вернуть.", "Original settings backed up; you can restore them anytime.")
+            : Lang.t("Настройки загружены.", "Settings loaded."));
     }
 
     private static boolean sameValue(String a, String b, String type) {
@@ -1511,7 +1609,7 @@ public class LauncherActivity extends Activity {
         if (!SR3) return applyOther();
         String xml = readXml();
         if (xml == null) {
-            say("Файл настроек игры не найден. Запустите игру один раз.");
+            say(Lang.t("Файл настроек игры не найден. Запустите игру один раз.", "Game config file not found. Launch the game once."));
             return false;
         }
         if (!Fs.exists(bakPath)) {
@@ -1576,11 +1674,11 @@ public class LauncherActivity extends Activity {
 
         try {
             if (!writeBytes(prefPath, xml.getBytes("UTF-8"))) {
-                say("Не удалось записать файл настроек.");
+                say(Lang.t("Не удалось записать файл настроек.", "Failed to write config file."));
                 return false;
             }
         } catch (Exception e) {
-            say("Ошибка записи: " + e.getMessage());
+            say(Lang.t("Ошибка записи: ", "Write error: ") + e.getMessage());
             return false;
         }
         return true;
@@ -1588,7 +1686,7 @@ public class LauncherActivity extends Activity {
 
     private void restoreBackup() {
         if (!Fs.exists(bakPath)) {
-            say("Исходной копии пока нет: она создаётся при первом сохранении.");
+            say(Lang.t("Исходной копии пока нет: она создаётся при первом сохранении.", "No backup yet: it is created on the first save."));
             return;
         }
         try {
@@ -1596,12 +1694,12 @@ public class LauncherActivity extends Activity {
             if (data != null && writeBytes(prefPath, data)) {
                 launcherPrefs.edit().remove("res_choice").apply();
                 loadFromFile();
-                say("Исходные настройки возвращены.");
+                say(Lang.t("Исходные настройки возвращены.", "Original settings restored."));
             } else {
-                say("Не удалось вернуть исходные настройки.");
+                say(Lang.t("Не удалось вернуть исходные настройки.", "Failed to restore original settings."));
             }
         } catch (Exception e) {
-            say("Ошибка: " + e.getMessage());
+            say(Lang.t("Ошибка: ", "Error: ") + e.getMessage());
         }
     }
 
@@ -1622,7 +1720,11 @@ public class LauncherActivity extends Activity {
         /* слабый  */ {4, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 30, 60, 1},
     };
 
-    private static final String[] PRESET_NAMES = {"Минимум", "Низкие", "Средние", "Высокие", "Ультра"};
+    private static String[] presetNames() {
+        return Lang.isRu()
+            ? new String[] {"Минимум", "Низкие", "Средние", "Высокие", "Ультра"}
+            : new String[] {"Minimum", "Low", "Medium", "High", "Ultra"};
+    }
     // формат тот же, что у AUTO: {разрешение, 14 параметров графики, резкость CAS, резкость апскейлера, динамическое разрешение}
     private static final int[][] PRESETS = {
         /* Минимум */ {4, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 35, 65, 1},
@@ -1651,83 +1753,103 @@ public class LauncherActivity extends Activity {
     }
 
     private static Ex sw(String key, String title, String hint, String[] path, int mode, int def) {
-        return ex(key, title, hint, path, mode, "integer", def, "0|Выкл.", "1|Вкл.");
+        return ex(key, title, hint, path, mode, "integer", def, Lang.t("0|Выкл.", "0|Off"), Lang.t("1|Вкл.", "1|On"));
     }
 
     private void initOtherSpecs() {
         final String[] pct = {"0.500000|50%", "0.600000|60%", "0.700000|70%", "0.800000|80%", "0.900000|90%", "1.000000|100%"};
         String[] drs = TR ? TRD : join(SETUP, "DynamicResolutionScaling");
-        oMin = ex("MinScaling", "Мин. масштаб разрешения", "Ниже этого DRS не опускает (нужно включённое динамическое разрешение)", drs, 0, "double", 1, pct);
-        oMax = ex("MaxScaling", "Макс. масштаб разрешения", "Выше этого DRS не поднимается", drs, 0, "double", 3, pct);
+        oMin = ex("MinScaling", Lang.t("Мин. масштаб разрешения", "Min resolution scale"),
+            Lang.t("Ниже этого DRS не опускает (нужно включённое динамическое разрешение)", "DRS will not drop below this (requires Dynamic resolution enabled)"), drs, 0, "double", 1, pct);
+        oMax = ex("MaxScaling", Lang.t("Макс. масштаб разрешения", "Max resolution scale"),
+            Lang.t("Выше этого DRS не поднимается", "DRS will not rise above this"), drs, 0, "double", 3, pct);
         oMin.special = true; oMax.special = true;
         oDrs = new Ex[] {
             oMin, oMax,
-            ex("DropDelayFrames", "Задержка снижения (кадров)", "Меньше: DRS реагирует на просадку быстрее", drs, 0, "integer", 1, "3|3", "6|6", "12|12", "24|24"),
-            ex("RaiseDelayFrames", "Задержка повышения (кадров)", "Больше: разрешение возвращается медленнее и скачет реже", drs, 0, "integer", 0, "4|4", "8|8", "16|16", "32|32"),
-            sw("UseGPUTime", "DRS по времени GPU", "Ориентироваться на время кадра GPU, а не CPU", drs, 0, 1),
+            ex("DropDelayFrames", Lang.t("Задержка снижения (кадров)", "Drop delay (frames)"),
+                Lang.t("Меньше: DRS реагирует на просадку быстрее", "Lower: DRS reacts faster to frame drops"), drs, 0, "integer", 1, "3|3", "6|6", "12|12", "24|24"),
+            ex("RaiseDelayFrames", Lang.t("Задержка повышения (кадров)", "Raise delay (frames)"),
+                Lang.t("Больше: разрешение возвращается медленнее и скачет реже", "Higher: resolution recovers slower and fluctuates less"), drs, 0, "integer", 0, "4|4", "8|8", "16|16", "32|32"),
+            sw("UseGPUTime", Lang.t("DRS по времени GPU", "DRS by GPU time"),
+                Lang.t("Ориентироваться на время кадра GPU, а не CPU", "Use GPU frame time instead of CPU frame time"), drs, 0, 1),
         };
         if (TR) {
             String[] aim = join(SETUP, "AutoAim");
+            String defS = Lang.t(" (по умолч.)", " (default)");
             oGfx = new Ex[] {
-                ex("ShadowMode", "Тени: режим", "Значения 0–2 взяты из файла настроек", TRG, 1, "integer", 1, "0|0", "1|1 (по умолч.)", "2|2"),
-                ex("ShadowResolution", "Тени: разрешение", "Больше: чётче тени, тяжелее", TRG, 1, "integer", 1, "0|0 (низкое)", "1|1 (по умолч.)", "2|2", "3|3 (макс.)"),
-                ex("SSAOMode", "Затенение углов (SSAO)", "Чем выше, тем темнее картинка: в тёмных сценах (пещеры, свечи) свет почти пропадает. Рекомендуется 1", TRG, 1, "integer", 1, "0|Выкл.", "1|1 (по умолч.)", "2|2", "3|3"),
-                ex("DOFQuality", "Глубина резкости", "", TRG, 1, "integer", 1, "0|Выкл.", "1|1 (по умолч.)", "2|2", "3|3"),
-                ex("LODScale", "Детализация вдали (LOD)", "Больше: модели упрощаются позже", TRG, 1, "integer", 2, "0|0 (мин.)", "1|1", "2|2 (по умолч.)", "3|3 (макс.)"),
-                ex("TextureQuality", "Качество текстур", "Чем МЕНЬШЕ число, тем чётче текстуры (проверено в игре: 3 — самые мыльные). Авто: игра выбирает по видеопамяти", TRG, 1, "integer", 0, "-1|Авто (по умолч.)", "0|0 (макс. чёткость)", "1|1", "2|2", "3|3 (мин., мыльные)"),
-                ex("BestTextureFilter", "Фильтрация текстур", "Больше: чётче текстуры под углом", TRG, 1, "integer", 3, "0|0", "2|2", "4|4", "6|6 (по умолч.)"),
-                ex("ReflectionQuality", "Отражения", "", TRG, 1, "integer", 0, "0|0 (по умолч.)", "1|1", "2|2"),
-                ex("HairQuality", "Волосы (TressFX)", "Волосы Лары, тяжело для GPU", TRG, 1, "integer", 0, "0|0 (по умолч.)", "1|1"),
-                ex("AntiAliasingMode", "Сглаживание", "", TRG, 1, "integer", 1, "0|Выкл.", "1|1 (по умолч.)", "2|2", "3|3"),
-                sw("EnableTessellation", "Тесселяция", "Больше геометрии на земле и скалах", TRG, 1, 0),
-                sw("EnablePostProcess", "Пост-обработка", "", TRG, 1, 1),
-                sw("EnableMotionBlur", "Размытие движения", "", TRG, 1, 0),
-                sw("EnableScreenEffects", "Экранные эффекты", "", TRG, 1, 1),
-                sw("EnableHighPrecisionRT", "Высокая точность рендер-целей", "Меньше полос на градиентах, тяжелее", TRG, 1, 0),
-                ex("OptimisationResolutionMultiplier", "Масштаб рендера пресета", "Дополнительный множитель разрешения внутри пресетов игры", TRG, 2, "integer", 5,
+                ex("ShadowMode", Lang.t("Тени: режим", "Shadows: mode"), Lang.t("Значения 0–2 взяты из файла настроек", "Values 0–2 taken from the preferences file"),
+                    TRG, 1, "integer", 1, "0|0", "1|1" + defS, "2|2"),
+                ex("ShadowResolution", Lang.t("Тени: разрешение", "Shadows: resolution"), Lang.t("Больше: чётче тени, тяжелее", "Higher: sharper shadows, heavier on GPU"),
+                    TRG, 1, "integer", 1, Lang.t("0|0 (низкое)", "0|0 (low)"), "1|1" + defS, "2|2", Lang.t("3|3 (макс.)", "3|3 (max)")),
+                ex("SSAOMode", Lang.t("Затенение углов (SSAO)", "Ambient occlusion (SSAO)"),
+                    Lang.t("Чем выше, тем темнее картинка: в тёмных сценах (пещеры, свечи) свет почти пропадает. Рекомендуется 1",
+                        "Higher makes the image darker: in dark scenes (caves, candles) light nearly vanishes. 1 is recommended"),
+                    TRG, 1, "integer", 1, Lang.t("0|Выкл.", "0|Off"), "1|1" + defS, "2|2", "3|3"),
+                ex("DOFQuality", Lang.t("Глубина резкости", "Depth of field"), "", TRG, 1, "integer", 1, Lang.t("0|Выкл.", "0|Off"), "1|1" + defS, "2|2", "3|3"),
+                ex("LODScale", Lang.t("Детализация вдали (LOD)", "Draw distance detail (LOD)"), Lang.t("Больше: модели упрощаются позже", "Higher: models simplify later"),
+                    TRG, 1, "integer", 2, Lang.t("0|0 (мин.)", "0|0 (min)"), "1|1", "2|2" + defS, Lang.t("3|3 (макс.)", "3|3 (max)")),
+                ex("TextureQuality", Lang.t("Качество текстур", "Texture quality"),
+                    Lang.t("Чем МЕНЬШЕ число, тем чётче текстуры (проверено в игре: 3 — самые мыльные). Авто: игра выбирает по видеопамяти",
+                        "LOWER numbers mean sharper textures (verified in-game: 3 is blurriest). Auto chooses by VRAM"),
+                    TRG, 1, "integer", 0, Lang.t("-1|Авто (по умолч.)", "-1|Auto (default)"), Lang.t("0|0 (макс. чёткость)", "0|0 (sharpest)"), "1|1", "2|2", Lang.t("3|3 (мин., мыльные)", "3|3 (min, blurry)")),
+                ex("BestTextureFilter", Lang.t("Фильтрация текстур", "Texture filtering"), Lang.t("Больше: чётче текстуры под углом", "Higher: sharper textures at angles"),
+                    TRG, 1, "integer", 3, "0|0", "2|2", "4|4", "6|6" + defS),
+                ex("ReflectionQuality", Lang.t("Отражения", "Reflections"), "", TRG, 1, "integer", 0, "0|0" + defS, "1|1", "2|2"),
+                ex("HairQuality", Lang.t("Волосы (TressFX)", "Hair (TressFX)"), Lang.t("Волосы Лары, тяжело для GPU", "Lara's hair physics, heavy on GPU"), TRG, 1, "integer", 0, "0|0" + defS, "1|1"),
+                ex("AntiAliasingMode", Lang.t("Сглаживание", "Anti-aliasing"), "", TRG, 1, "integer", 1, Lang.t("0|Выкл.", "0|Off"), "1|1" + defS, "2|2", "3|3"),
+                sw("EnableTessellation", Lang.t("Тесселяция", "Tessellation"), Lang.t("Больше геометрии на земле и скалах", "Extra geometry on ground and rocks"), TRG, 1, 0),
+                sw("EnablePostProcess", Lang.t("Пост-обработка", "Post-processing"), "", TRG, 1, 1),
+                sw("EnableMotionBlur", Lang.t("Размытие движения", "Motion blur"), "", TRG, 1, 0),
+                sw("EnableScreenEffects", Lang.t("Экранные эффекты", "Screen effects"), "", TRG, 1, 1),
+                sw("EnableHighPrecisionRT", Lang.t("Высокая точность рендер-целей", "High-precision render targets"), Lang.t("Меньше полос на градиентах, тяжелее", "Less gradient banding, heavier on GPU"), TRG, 1, 0),
+                ex("OptimisationResolutionMultiplier", Lang.t("Масштаб рендера пресета", "Preset render scale"),
+                    Lang.t("Дополнительный множитель разрешения внутри пресетов игры", "Extra resolution multiplier inside game presets"), TRG, 2, "integer", 5,
                     "50|50%", "60|60%", "70|70%", "80|80%", "90|90%", "100|100%"),
             };
             oFrame = new Ex[0];
             oEngine = new Ex[] {
-                sw("EnableIdxD3D11Threaded", "Многопоточный рендер", "Может поднять FPS, на некоторых GPU вызывает сбои", D3D_CONFIG, 0, 1),
-                ex("IdxD3D11ThreadedMaxQueuedFrames", "Очередь кадров", "0: минимум задержки, больше: плавнее, но с задержкой управления", D3D_CONFIG, 0, "integer", 0, "0|0", "1|1", "2|2", "3|3"),
-                sw("VulkanUseSeparateSubmitThread", "Отдельный поток отправки (Vulkan)", "Разгружает главный поток", D3D_CONFIG, 0, 1),
-                sw("UseFileBackedMemory", "Файловая память игры", "Часть памяти игры берётся из файла на диске. Если игра вылетает с «buffer mapping», выключите", join(SETUP, "MemoryFlags"), 0, 0),
-                sw("VulkanUseSecondaryCmdBuffersForGraphicsPass", "Вторичные буферы команд (Vulkan)", "Экспериментально, по умолчанию выкл.", D3D_CONFIG, 0, 0),
-                sw("EnableShaderDeduplicator", "Дедупликация шейдеров", "Меньше шейдеров в кэше", D3D_CONFIG, 0, 1),
-                sw("EnableF3DWarmer", "Прогрев шейдеров", "Меньше подлагов в начале", D3D_CONFIG, 0, 1),
-                sw("AllowSM5", "Разрешить Shader Model 5", "", D3D_CONFIG, 0, 1),
-                sw("feral_allow_compute", "Вычислительные шейдеры", "", SETUP, 0, 1),
-                sw("feral_allow_tressfx", "TressFX разрешён", "", SETUP, 0, 1),
-                sw("feral_allow_high_precision", "Высокая точность (float)", "", SETUP, 0, 0),
-                sw("PrecreateShaders", "Создавать шейдеры заранее", "", SETUP, 0, 1),
+                sw("EnableIdxD3D11Threaded", Lang.t("Многопоточный рендер", "Multithreaded rendering"), Lang.t("Может поднять FPS, на некоторых GPU вызывает сбои", "May boost FPS; can cause crashes on some GPUs"), D3D_CONFIG, 0, 1),
+                ex("IdxD3D11ThreadedMaxQueuedFrames", Lang.t("Очередь кадров", "Frame queue"),
+                    Lang.t("0: минимум задержки, больше: плавнее, но с задержкой управления", "0: lowest latency; higher: smoother, more input lag"), D3D_CONFIG, 0, "integer", 0, "0|0", "1|1", "2|2", "3|3"),
+                sw("VulkanUseSeparateSubmitThread", Lang.t("Отдельный поток отправки (Vulkan)", "Separate submit thread (Vulkan)"), Lang.t("Разгружает главный поток", "Offloads the main thread"), D3D_CONFIG, 0, 1),
+                sw("UseFileBackedMemory", Lang.t("Файловая память игры", "File-backed game memory"),
+                    Lang.t("Часть памяти игры берётся из файла на диске. Если игра вылетает с «buffer mapping», выключите",
+                        "Parts of game memory use a disk file. Turn off if the game crashes with \"buffer mapping\""), join(SETUP, "MemoryFlags"), 0, 0),
+                sw("VulkanUseSecondaryCmdBuffersForGraphicsPass", Lang.t("Вторичные буферы команд (Vulkan)", "Secondary command buffers (Vulkan)"), Lang.t("Экспериментально, по умолчанию выкл.", "Experimental, off by default"), D3D_CONFIG, 0, 0),
+                sw("EnableShaderDeduplicator", Lang.t("Дедупликация шейдеров", "Shader deduplication"), Lang.t("Меньше шейдеров в кэше", "Fewer shaders stored in cache"), D3D_CONFIG, 0, 1),
+                sw("EnableF3DWarmer", Lang.t("Прогрев шейдеров", "Shader pre-warming"), Lang.t("Меньше подлагов в начале", "Fewer early stutters"), D3D_CONFIG, 0, 1),
+                sw("AllowSM5", Lang.t("Разрешить Shader Model 5", "Allow Shader Model 5"), "", D3D_CONFIG, 0, 1),
+                sw("feral_allow_compute", Lang.t("Вычислительные шейдеры", "Compute shaders"), "", SETUP, 0, 1),
+                sw("feral_allow_tressfx", Lang.t("TressFX разрешён", "Allow TressFX"), "", SETUP, 0, 1),
+                sw("feral_allow_high_precision", Lang.t("Высокая точность (float)", "High precision (float)"), "", SETUP, 0, 0),
+                sw("PrecreateShaders", Lang.t("Создавать шейдеры заранее", "Precreate shaders"), "", SETUP, 0, 1),
             };
             oCtl = new Ex[] {
-                sw("DisableCameraShake", "Отключить тряску камеры", "", SETUP, 0, 0),
-                ex("CameraShakeScale", "Сила тряски камеры", "", SETUP, 0, "double", 2, "0.000000|0%", "0.300000|30%", "0.600000|60% (по умолч.)", "1.000000|100%"),
-                sw("AlwaysOnCrosshair", "Прицел всегда на экране", "", SETUP, 0, 0),
-                sw("DoubleTapToAimToggle", "Прицеливание двойным касанием", "", SETUP, 0, 0),
-                sw("EnableMotionAim", "Прицел наклоном телефона", "", SETUP, 0, 0),
-                sw("EnableCameraOffset", "Смещение камеры", "", SETUP, 0, 0),
-                ex("CameraOffsetValue", "Величина смещения камеры", "", SETUP, 0, "integer", 1, "0|0", "25|25 (по умолч.)", "50|50"),
-                ex("AutoAimMode", "Автоприцел", "Режим помощи при прицеливании", aim, 0, "integer", 1, "0|0", "1|1 (по умолч.)", "2|2"),
-                sw("HapticsEnabled", "Вибрация", "", SETUP, 0, 1),
-                ex("GameplayHapticStrength", "Сила вибрации", "", SETUP, 0, "double", 1, "0.000000|0%", "0.200000|20% (по умолч.)", "0.500000|50%", "1.000000|100%"),
-                sw("ShowButtonHints", "Подсказки кнопок", "", SETUP, 0, 1),
+                sw("DisableCameraShake", Lang.t("Отключить тряску камеры", "Disable camera shake"), "", SETUP, 0, 0),
+                ex("CameraShakeScale", Lang.t("Сила тряски камеры", "Camera shake intensity"), "", SETUP, 0, "double", 2, "0.000000|0%", "0.300000|30%", "0.600000|60%" + defS, "1.000000|100%"),
+                sw("AlwaysOnCrosshair", Lang.t("Прицел всегда на экране", "Always show crosshair"), "", SETUP, 0, 0),
+                sw("DoubleTapToAimToggle", Lang.t("Прицеливание двойным касанием", "Double-tap to toggle aim"), "", SETUP, 0, 0),
+                sw("EnableMotionAim", Lang.t("Прицел наклоном телефона", "Tilt aiming"), "", SETUP, 0, 0),
+                sw("EnableCameraOffset", Lang.t("Смещение камеры", "Camera offset"), "", SETUP, 0, 0),
+                ex("CameraOffsetValue", Lang.t("Величина смещения камеры", "Camera offset amount"), "", SETUP, 0, "integer", 1, "0|0", "25|25" + defS, "50|50"),
+                ex("AutoAimMode", Lang.t("Автоприцел", "Auto-aim"), Lang.t("Режим помощи при прицеливании", "Aim assist mode"), aim, 0, "integer", 1, "0|0", "1|1" + defS, "2|2"),
+                sw("HapticsEnabled", Lang.t("Вибрация", "Vibration"), "", SETUP, 0, 1),
+                ex("GameplayHapticStrength", Lang.t("Сила вибрации", "Vibration strength"), "", SETUP, 0, "double", 1, "0.000000|0%", "0.200000|20%" + defS, "0.500000|50%", "1.000000|100%"),
+                sw("ShowButtonHints", Lang.t("Подсказки кнопок", "Button hints"), "", SETUP, 0, 1),
             };
             oMisc = new Ex[] {
-                sw("AllCollectibles", "Все коллекционные предметы", "Служебный флаг игры, действие не проверено", SETUP, 0, 0),
-                sw("AllUpgrades", "Все улучшения", "Служебный флаг игры, действие не проверено", SETUP, 0, 0),
-                sw("EnableAllDLCUnlocks", "Разблокировать весь DLC", "Служебный флаг игры, действие не проверено", SETUP, 0, 0),
+                sw("AllCollectibles", Lang.t("Все коллекционные предметы", "All collectibles"), Lang.t("Служебный флаг игры, действие не проверено", "Internal game flag, effect untested"), SETUP, 0, 0),
+                sw("AllUpgrades", Lang.t("Все улучшения", "All upgrades"), Lang.t("Служебный флаг игры, действие не проверено", "Internal game flag, effect untested"), SETUP, 0, 0),
+                sw("EnableAllDLCUnlocks", Lang.t("Разблокировать весь DLC", "Unlock all DLC"), Lang.t("Служебный флаг игры, действие не проверено", "Internal game flag, effect untested"), SETUP, 0, 0),
             };
             oSys = new Ex[] {
-                sw("RenderUnderNotch", "Рисовать под вырезом экрана", "", SETUP, 0, 1),
-                sw("AllowAutorotate", "Автоповорот", "", SETUP, 0, 1),
-                sw("AllowPausing", "Пауза по кнопке", "", SETUP, 0, 1),
-                sw("PauseOnSuspend", "Пауза при сворачивании", "", SETUP, 0, 1),
-                sw("AllowSendCrashReports", "Отправлять отчёты о сбоях", "", SETUP, 0, 0),
-                sw("AllowSendUsageData", "Отправлять данные об использовании", "", SETUP, 0, 0),
-                sw("DoShowBatteryOptimisationsWarning", "Предупреждение об оптимизации батареи", "", SETUP, 0, 1),
+                sw("RenderUnderNotch", Lang.t("Рисовать под вырезом экрана", "Render under display cutout"), "", SETUP, 0, 1),
+                sw("AllowAutorotate", Lang.t("Автоповорот", "Auto-rotate"), "", SETUP, 0, 1),
+                sw("AllowPausing", Lang.t("Пауза по кнопке", "Allow pausing"), "", SETUP, 0, 1),
+                sw("PauseOnSuspend", Lang.t("Пауза при сворачивании", "Pause on suspend"), "", SETUP, 0, 1),
+                sw("AllowSendCrashReports", Lang.t("Отправлять отчёты о сбоях", "Send crash reports"), "", SETUP, 0, 0),
+                sw("AllowSendUsageData", Lang.t("Отправлять данные об использовании", "Send usage data"), "", SETUP, 0, 0),
+                sw("DoShowBatteryOptimisationsWarning", Lang.t("Предупреждение об оптимизации батареи", "Battery optimization warning"), "", SETUP, 0, 1),
             };
             exAll = new Ex[][] {oGfx, oDrs, oEngine, oCtl, oMisc, oSys};
             oPresets = new String[][] {
@@ -1744,66 +1866,80 @@ public class LauncherActivity extends Activity {
             };
         } else if (HM) {
             oGfx = new Ex[] {
-                sw("Bloom", "Свечение (Bloom)", "", HMG, 3, 1),
-                ex("Bokeh", "Боке", "Размытие фона бликами", HMG, 3, "integer", 2, "0|Выкл.", "1|1", "2|2"),
-                sw("FXAA", "Сглаживание FXAA", "", HMG, 3, 1),
-                                ex("LevelOfDetail", "Детализация вдали (LOD)", "", HMG, 3, "integer", 3, "0|0 (мин.)", "1|1", "2|2", "3|3 (макс.)"),
-                ex("ShadowQuality", "Тени", "", HMG, 3, "integer", 3, "0|0 (мин.)", "1|1", "2|2", "3|3", "4|4 (макс.)"),
-                ex("SSAO", "Затенение углов (SSAO)", "Чем выше, тем темнее картинка. Игра принимает значения до 2: больше она сама сбрасывает при старте. Рекомендуется 1", HMG, 3, "integer", 0, "0|Выкл.", "1|1", "2|2 (макс.)"),
-                sw("LPV", "Глобальное освещение (LPV)", "Тяжело для GPU", HMG, 3, 0),
-                ex("MirrorQuality", "Зеркала и отражения", "", HMG, 3, "integer", 3, "0|0 (мин.)", "1|1", "2|2", "3|3 (макс.)"),
-                sw("Tessellation", "Тесселяция", "", HMG, 3, 0),
-                ex("TextureFilter", "Фильтрация текстур", "", HMG, 3, "integer", 3, "0|0 (мин.)", "1|1", "2|2", "3|3 (макс.)"),
-                ex("TextureResolution", "Разрешение текстур", "Игра принимает значения 0 и 1: большее она сама сбрасывает при старте", HMG, 3, "integer", 1, "0|0 (низкое)", "1|1 (макс.)"),
-                ex("ResolutionScalingMultiplier", "Масштаб рендера", "Внутренний масштаб разрешения, ниже: быстрее", SETUP, 3, "double", 5, pct),
+                sw("Bloom", Lang.t("Свечение (Bloom)", "Bloom"), "", HMG, 3, 1),
+                ex("Bokeh", Lang.t("Боке", "Bokeh"), Lang.t("Размытие фона бликами", "Background highlight blur"), HMG, 3, "integer", 2, Lang.t("0|Выкл.", "0|Off"), "1|1", "2|2"),
+                sw("FXAA", Lang.t("Сглаживание FXAA", "FXAA anti-aliasing"), "", HMG, 3, 1),
+                ex("LevelOfDetail", Lang.t("Детализация вдали (LOD)", "Draw distance detail (LOD)"), "", HMG, 3, "integer", 3, Lang.t("0|0 (мин.)", "0|0 (min)"), "1|1", "2|2", Lang.t("3|3 (макс.)", "3|3 (max)")),
+                ex("ShadowQuality", Lang.t("Тени", "Shadows"), "", HMG, 3, "integer", 3, Lang.t("0|0 (мин.)", "0|0 (min)"), "1|1", "2|2", "3|3", Lang.t("4|4 (макс.)", "4|4 (max)")),
+                ex("SSAO", Lang.t("Затенение углов (SSAO)", "Ambient occlusion (SSAO)"),
+                    Lang.t("Чем выше, тем темнее картинка. Игра принимает значения до 2: больше она сама сбрасывает при старте. Рекомендуется 1",
+                        "Higher makes the image darker. Game accepts up to 2 (higher is reset on launch). 1 is recommended"),
+                    HMG, 3, "integer", 0, Lang.t("0|Выкл.", "0|Off"), "1|1", Lang.t("2|2 (макс.)", "2|2 (max)")),
+                sw("LPV", Lang.t("Глобальное освещение (LPV)", "Global illumination (LPV)"), Lang.t("Тяжело для GPU", "Heavy on GPU"), HMG, 3, 0),
+                ex("MirrorQuality", Lang.t("Зеркала и отражения", "Mirrors & reflections"), "", HMG, 3, "integer", 3, Lang.t("0|0 (мин.)", "0|0 (min)"), "1|1", "2|2", Lang.t("3|3 (макс.)", "3|3 (max)")),
+                sw("Tessellation", Lang.t("Тесселяция", "Tessellation"), "", HMG, 3, 0),
+                ex("TextureFilter", Lang.t("Фильтрация текстур", "Texture filtering"), "", HMG, 3, "integer", 3, Lang.t("0|0 (мин.)", "0|0 (min)"), "1|1", "2|2", Lang.t("3|3 (макс.)", "3|3 (max)")),
+                ex("TextureResolution", Lang.t("Разрешение текстур", "Texture resolution"),
+                    Lang.t("Игра принимает значения 0 и 1: большее она сама сбрасывает при старте", "Game accepts 0 and 1 (higher is reset on launch)"),
+                    HMG, 3, "integer", 1, Lang.t("0|0 (низкое)", "0|0 (low)"), Lang.t("1|1 (макс.)", "1|1 (max)")),
+                ex("ResolutionScalingMultiplier", Lang.t("Масштаб рендера", "Render scale"), Lang.t("Внутренний масштаб разрешения, ниже: быстрее", "Internal resolution scale; lower is faster"), SETUP, 3, "double", 5, pct),
             };
             oFrame = new Ex[] {
-                sw("EnableFramerateManager", "Менеджер частоты кадров", "Игра сама меняет FPS между отзывчивым и простаивающим режимом", D3D_CONFIG, 0, 1),
-                ex("FramerateManagerResponsiveFPSDuration", "Время активного режима, мс", "Сколько держится высокий FPS после ввода", D3D_CONFIG, 0, "integer", 3,
+                sw("EnableFramerateManager", Lang.t("Менеджер частоты кадров", "Frame rate manager"),
+                    Lang.t("Игра сама меняет FPS между отзывчивым и простаивающим режимом", "Game automatically switches FPS between active and idle modes"), D3D_CONFIG, 0, 1),
+                ex("FramerateManagerResponsiveFPSDuration", Lang.t("Время активного режима, мс", "Active mode duration, ms"),
+                    Lang.t("Сколько держится высокий FPS после ввода", "How long high FPS stays active after input"), D3D_CONFIG, 0, "integer", 3,
                     "1000|1000", "5000|5000", "10000|10000", "30000|30000"),
-                ex("IdleFPS", "FPS в простое", "Лимит в меню и когда ничего не происходит", SETUP, 3, "integer", 2, "15|15", "20|20", "30|30", "60|60"),
-                sw("VSync", "Вертикальная синхронизация", "Включена: FPS не выше частоты экрана", HMG, 0, 1),
+                ex("IdleFPS", Lang.t("FPS в простое", "Idle FPS"), Lang.t("Лимит в меню и когда ничего не происходит", "Limit in menus and when nothing is happening"), SETUP, 3, "integer", 2, "15|15", "20|20", "30|30", "60|60"),
+                sw("VSync", Lang.t("Вертикальная синхронизация", "Vertical sync (VSync)"), Lang.t("Включена: FPS не выше частоты экрана", "On: caps FPS to screen refresh rate"), HMG, 0, 1),
             };
             oEngine = new Ex[] {
-                sw("EnableIdxD3D11Threaded", "Многопоточный рендер", "Может поднять FPS, на некоторых GPU вызывает сбои", D3D_CONFIG, 0, 1),
-                sw("VulkanUseSeparateSubmitThread", "Отдельный поток отправки (Vulkan)", "Разгружает главный поток", D3D_CONFIG, 0, 1),
-                sw("UseFileBackedMemory", "Файловая память игры", "Часть памяти игры берётся из файла на диске. Если игра вылетает с «buffer mapping», выключите", join(SETUP, "MemoryFlags"), 0, 0),
-                sw("LazyShaderCreation", "Ленивое создание шейдеров", "", D3D_CONFIG, 0, 1),
-                sw("EnableF3DWarmer", "Прогрев шейдеров", "Меньше подлагов в начале", D3D_CONFIG, 0, 1),
-                sw("EnableShaderDeduplicator", "Дедупликация шейдеров", "", D3D_CONFIG, 0, 1),
-                sw("EnableMergePasses", "Объединение проходов рендера", "", SETUP, 0, 1),
-                sw("EnableMergeShadowmapsStandalone", "Объединение карт теней", "", SETUP, 0, 1),
-                sw("UseReorderedFogPass", "Переупорядоченный проход тумана", "", SETUP, 0, 1),
-                sw("EnableCrowdInstancing", "Инстансинг толпы", "", SETUP, 0, 1),
-                sw("EnableScatterInstancing", "Инстансинг растительности", "", SETUP, 0, 1),
-                sw("AvoidSmallBlitPasses", "Пропуск мелких проходов копирования", "", SETUP, 0, 1),
-                sw("DrawCallStencilClear", "Очистка стенсила в вызове отрисовки", "", SETUP, 0, 1),
+                sw("EnableIdxD3D11Threaded", Lang.t("Многопоточный рендер", "Multithreaded rendering"), Lang.t("Может поднять FPS, на некоторых GPU вызывает сбои", "May boost FPS; can cause crashes on some GPUs"), D3D_CONFIG, 0, 1),
+                sw("VulkanUseSeparateSubmitThread", Lang.t("Отдельный поток отправки (Vulkan)", "Separate submit thread (Vulkan)"), Lang.t("Разгружает главный поток", "Offloads the main thread"), D3D_CONFIG, 0, 1),
+                sw("UseFileBackedMemory", Lang.t("Файловая память игры", "File-backed game memory"),
+                    Lang.t("Часть памяти игры берётся из файла на диске. Если игра вылетает с «buffer mapping», выключите",
+                        "Parts of game memory use a disk file. Turn off if the game crashes with \"buffer mapping\""), join(SETUP, "MemoryFlags"), 0, 0),
+                sw("LazyShaderCreation", Lang.t("Ленивое создание шейдеров", "Lazy shader creation"), "", D3D_CONFIG, 0, 1),
+                sw("EnableF3DWarmer", Lang.t("Прогрев шейдеров", "Shader pre-warming"), Lang.t("Меньше подлагов в начале", "Fewer early stutters"), D3D_CONFIG, 0, 1),
+                sw("EnableShaderDeduplicator", Lang.t("Дедупликация шейдеров", "Shader deduplication"), "", D3D_CONFIG, 0, 1),
+                sw("EnableMergePasses", Lang.t("Объединение проходов рендера", "Merge render passes"), "", SETUP, 0, 1),
+                sw("EnableMergeShadowmapsStandalone", Lang.t("Объединение карт теней", "Merge shadow maps"), "", SETUP, 0, 1),
+                sw("UseReorderedFogPass", Lang.t("Переупорядоченный проход тумана", "Reordered fog pass"), "", SETUP, 0, 1),
+                sw("EnableCrowdInstancing", Lang.t("Инстансинг толпы", "Crowd instancing"), "", SETUP, 0, 1),
+                sw("EnableScatterInstancing", Lang.t("Инстансинг растительности", "Foliage instancing"), "", SETUP, 0, 1),
+                sw("AvoidSmallBlitPasses", Lang.t("Пропуск мелких проходов копирования", "Skip small blit passes"), "", SETUP, 0, 1),
+                sw("DrawCallStencilClear", Lang.t("Очистка стенсила в вызове отрисовки", "Stencil clear in draw call"), "", SETUP, 0, 1),
             };
             oMisc = new Ex[] {
-                ex("CrowdDensityMultiplier", "Плотность толпы", "Меньше людей в толпе: больше FPS", SETUP, 0, "double", 1, "0.500000|50%", "1.000000|100% (по умолч.)", "1.500000|150%", "2.000000|200%"),
-                ex("MaximumParticleCount", "Лимит частиц", "Дым, искры, пыль", SETUP, 0, "integer", 2, "25000|25 тыс.", "50000|50 тыс.", "100000|100 тыс. (по умолч.)", "200000|200 тыс."),
-                sw("DisableAllClothesPhysics", "Отключить физику одежды", "Даёт прирост FPS на слабом железе", SETUP, 0, 0),
-                sw("DisableClothWindPhysics", "Отключить ветер на одежде", "", SETUP, 0, 0),
-                sw("DisableShadows", "Отключить тени полностью", "Резко повышает FPS, картинка плоская", SETUP, 0, 0),
-                sw("SkipLegalMovies", "Флаг «пропускать заставки»", "Ставит флаг игры, но логотипы Feral и Glacier2 эта версия всё равно показывает (проверено); их можно пропустить касанием экрана", HMG, 0, 1),
-                sw("AutoSkipCutscenes", "Пропускать ролики", "", SETUP, 0, 0),
-                sw("AutoSkipSequences", "Пропускать вставки", "", SETUP, 0, 0),
-                sw("AutoDropBodyWhenEnteringCover", "Бросать тело при входе в укрытие", "", SETUP, 0, 1),
+                ex("CrowdDensityMultiplier", Lang.t("Плотность толпы", "Crowd density"), Lang.t("Меньше людей в толпе: больше FPS", "Fewer people in crowds = higher FPS"),
+                    SETUP, 0, "double", 1, "0.500000|50%", Lang.t("1.000000|100% (по умолч.)", "1.000000|100% (default)"), "1.500000|150%", "2.000000|200%"),
+                ex("MaximumParticleCount", Lang.t("Лимит частиц", "Particle limit"), Lang.t("Дым, искры, пыль", "Smoke, sparks, dust"),
+                    SETUP, 0, "integer", 2, Lang.t("25000|25 тыс.", "25000|25k"), Lang.t("50000|50 тыс.", "50000|50k"),
+                    Lang.t("100000|100 тыс. (по умолч.)", "100000|100k (default)"), Lang.t("200000|200 тыс.", "200000|200k")),
+                sw("DisableAllClothesPhysics", Lang.t("Отключить физику одежды", "Disable clothing physics"), Lang.t("Даёт прирост FPS на слабом железе", "Boosts FPS on weaker hardware"), SETUP, 0, 0),
+                sw("DisableClothWindPhysics", Lang.t("Отключить ветер на одежде", "Disable cloth wind physics"), "", SETUP, 0, 0),
+                sw("DisableShadows", Lang.t("Отключить тени полностью", "Disable all shadows"), Lang.t("Резко повышает FPS, картинка плоская", "Big FPS boost, flat lighting"), SETUP, 0, 0),
+                sw("SkipLegalMovies", Lang.t("Флаг «пропускать заставки»", "Skip intro movies flag"),
+                    Lang.t("Ставит флаг игры, но логотипы Feral и Glacier2 эта версия всё равно показывает (проверено); их можно пропустить касанием экрана",
+                        "Sets the game flag, though this version still shows Feral/Glacier2 logos (verified); tap screen to skip"), HMG, 0, 1),
+                sw("AutoSkipCutscenes", Lang.t("Пропускать ролики", "Auto-skip cutscenes"), "", SETUP, 0, 0),
+                sw("AutoSkipSequences", Lang.t("Пропускать вставки", "Auto-skip sequences"), "", SETUP, 0, 0),
+                sw("AutoDropBodyWhenEnteringCover", Lang.t("Бросать тело при входе в укрытие", "Drop body when entering cover"), "", SETUP, 0, 1),
             };
             oCtl = new Ex[] {
-                sw("EnableLockon", "Помощь при прицеливании", "", SETUP, 0, 1),
-                sw("EnableLockonOverlay", "Показ захвата цели", "", SETUP, 0, 0),
-                sw("AdditionalMotionControls", "Дополнительное управление наклоном", "", SETUP, 0, 0),
-                sw("Enabled", "Прицел по движению (MotionAim)", "", join(SETUP, "MotionAimSettings"), 0, 1),
+                sw("EnableLockon", Lang.t("Помощь при прицеливании", "Aim assist"), "", SETUP, 0, 1),
+                sw("EnableLockonOverlay", Lang.t("Показ захвата цели", "Show lock-on overlay"), "", SETUP, 0, 0),
+                sw("AdditionalMotionControls", Lang.t("Дополнительное управление наклоном", "Additional tilt controls"), "", SETUP, 0, 0),
+                sw("Enabled", Lang.t("Прицел по движению (MotionAim)", "Motion aim (MotionAim)"), "", join(SETUP, "MotionAimSettings"), 0, 1),
             };
             oSys = new Ex[] {
-                sw("RenderUnderNotch", "Рисовать под вырезом экрана", "", SETUP, 0, 1),
-                sw("AllowAutorotate", "Автоповорот", "", SETUP, 0, 1),
-                sw("AllowPausing", "Пауза по кнопке", "", SETUP, 0, 1),
-                sw("PauseOnSuspend", "Пауза при сворачивании", "", SETUP, 0, 1),
-                sw("AllowSendCrashReports", "Отправлять отчёты о сбоях", "", SETUP, 0, 0),
-                sw("AllowSendUsageData", "Отправлять данные об использовании", "", SETUP, 0, 0),
-                sw("DoShowBatteryOptimisationsWarning", "Предупреждение об оптимизации батареи", "", SETUP, 0, 1),
+                sw("RenderUnderNotch", Lang.t("Рисовать под вырезом экрана", "Render under display cutout"), "", SETUP, 0, 1),
+                sw("AllowAutorotate", Lang.t("Автоповорот", "Auto-rotate"), "", SETUP, 0, 1),
+                sw("AllowPausing", Lang.t("Пауза по кнопке", "Allow pausing"), "", SETUP, 0, 1),
+                sw("PauseOnSuspend", Lang.t("Пауза при сворачивании", "Pause on suspend"), "", SETUP, 0, 1),
+                sw("AllowSendCrashReports", Lang.t("Отправлять отчёты о сбоях", "Send crash reports"), "", SETUP, 0, 0),
+                sw("AllowSendUsageData", Lang.t("Отправлять данные об использовании", "Send usage data"), "", SETUP, 0, 0),
+                sw("DoShowBatteryOptimisationsWarning", Lang.t("Предупреждение об оптимизации батареи", "Battery optimization warning"), "", SETUP, 0, 1),
             };
             exAll = new Ex[][] {oGfx, oDrs, oFrame, oEngine, oMisc, oCtl, oSys};
             oPresets = new String[][] {
@@ -1820,60 +1956,67 @@ public class LauncherActivity extends Activity {
             };
         } else {
             // GRID Legends: значения лежат плоско в GraphicsSettings; пределы взяты из того, во что игра урезает слишком большие значения при старте
-            String[] n03 = {"0|0 (мин.)", "1|1", "2|2", "3|3 (макс.)"};
+            String[] n03 = {Lang.t("0|0 (мин.)", "0|0 (min)"), "1|1", "2|2", Lang.t("3|3 (макс.)", "3|3 (max)")};
             oGfx = new Ex[] {
-                ex("TextureQuality", "Качество текстур", "", GLG, 4, "integer", 0, n03),
-                ex("Shadows", "Тени", "", GLG, 4, "integer", 0, n03),
-                ex("LightingQuality", "Освещение", "", GLG, 4, "integer", 0, "0|0 (мин.)", "1|1 (макс.)"),
-                ex("AmbientOcclusion", "Затенение углов (AO)", "Чем выше, тем темнее картинка. Рекомендуется 1", GLG, 4, "integer", 0, n03),
-                ex("ScreenSpaceReflections", "Отражения в экране (SSR)", "", GLG, 4, "integer", 0, "0|0 (мин.)", "1|1", "2|2 (макс.)"),
-                ex("VehicleReflections", "Отражения на машинах", "", GLG, 4, "integer", 0, "0|0 (мин.)", "1|1", "2|2", "3|3", "4|4 (макс.)"),
-                ex("Mirrors", "Зеркала", "", GLG, 4, "integer", 0, n03),
-                ex("LODQuality", "Детализация вдали (LOD)", "", GLG, 4, "integer", 1, "0|0 (мин.)", "1|1", "2|2 (макс.)"),
-                ex("Crowds", "Зрители", "", GLG, 4, "integer", 1, n03),
-                ex("GroundCover", "Трава и кусты", "", GLG, 4, "integer", 2, n03),
-                ex("Particles", "Частицы", "", GLG, 4, "integer", 0, n03),
-                ex("WeatherEffects", "Погодные эффекты", "", GLG, 4, "integer", 1, n03),
-                ex("VolumetricLights", "Объёмный свет", "Тяжело для GPU", GLG, 4, "integer", 0, "0|Выкл.", "1|1", "2|2 (макс.)"),
-                ex("SmokeShadows", "Тени от дыма", "", GLG, 4, "integer", 0, "0|Выкл.", "1|1", "2|2 (макс.)"),
-                ex("Skidmarks", "Следы шин", "", GLG, 4, "integer", 1, "0|0 (мин.)", "1|1", "2|2 (макс.)"),
-                ex("PostProcess", "Постобработка", "", GLG, 4, "integer", 1, "0|0 (мин.)", "1|1", "2|2 (макс.)"),
-                ex("AntiAliasing", "Сглаживание", "0 выкл.; значения 1–3 взяты из файла настроек", GLG, 4, "integer", 2, "0|Выкл.", "1|1", "2|2", "3|3"),
-                sw("MotionBlur", "Размытие движения", "", GLG, 0, 0),
+                ex("TextureQuality", Lang.t("Качество текстур", "Texture quality"), "", GLG, 4, "integer", 0, n03),
+                ex("Shadows", Lang.t("Тени", "Shadows"), "", GLG, 4, "integer", 0, n03),
+                ex("LightingQuality", Lang.t("Освещение", "Lighting"), "", GLG, 4, "integer", 0, Lang.t("0|0 (мин.)", "0|0 (min)"), Lang.t("1|1 (макс.)", "1|1 (max)")),
+                ex("AmbientOcclusion", Lang.t("Затенение углов (AO)", "Ambient occlusion (AO)"),
+                    Lang.t("Чем выше, тем темнее картинка. Рекомендуется 1", "Higher makes the image darker. 1 is recommended"), GLG, 4, "integer", 0, n03),
+                ex("ScreenSpaceReflections", Lang.t("Отражения в экране (SSR)", "Screen-space reflections (SSR)"), "", GLG, 4, "integer", 0, Lang.t("0|0 (мин.)", "0|0 (min)"), "1|1", Lang.t("2|2 (макс.)", "2|2 (max)")),
+                ex("VehicleReflections", Lang.t("Отражения на машинах", "Vehicle reflections"), "", GLG, 4, "integer", 0, Lang.t("0|0 (мин.)", "0|0 (min)"), "1|1", "2|2", "3|3", Lang.t("4|4 (макс.)", "4|4 (max)")),
+                ex("Mirrors", Lang.t("Зеркала", "Mirrors"), "", GLG, 4, "integer", 0, n03),
+                ex("LODQuality", Lang.t("Детализация вдали (LOD)", "Draw distance detail (LOD)"), "", GLG, 4, "integer", 1, Lang.t("0|0 (мин.)", "0|0 (min)"), "1|1", Lang.t("2|2 (макс.)", "2|2 (max)")),
+                ex("Crowds", Lang.t("Зрители", "Crowds"), "", GLG, 4, "integer", 1, n03),
+                ex("GroundCover", Lang.t("Трава и кусты", "Grass and foliage"), "", GLG, 4, "integer", 2, n03),
+                ex("Particles", Lang.t("Частицы", "Particles"), "", GLG, 4, "integer", 0, n03),
+                ex("WeatherEffects", Lang.t("Погодные эффекты", "Weather effects"), "", GLG, 4, "integer", 1, n03),
+                ex("VolumetricLights", Lang.t("Объёмный свет", "Volumetric lighting"), Lang.t("Тяжело для GPU", "Heavy on GPU"), GLG, 4, "integer", 0, Lang.t("0|Выкл.", "0|Off"), "1|1", Lang.t("2|2 (макс.)", "2|2 (max)")),
+                ex("SmokeShadows", Lang.t("Тени от дыма", "Smoke shadows"), "", GLG, 4, "integer", 0, Lang.t("0|Выкл.", "0|Off"), "1|1", Lang.t("2|2 (макс.)", "2|2 (max)")),
+                ex("Skidmarks", Lang.t("Следы шин", "Skidmarks"), "", GLG, 4, "integer", 1, Lang.t("0|0 (мин.)", "0|0 (min)"), "1|1", Lang.t("2|2 (макс.)", "2|2 (max)")),
+                ex("PostProcess", Lang.t("Постобработка", "Post-processing"), "", GLG, 4, "integer", 1, Lang.t("0|0 (мин.)", "0|0 (min)"), "1|1", Lang.t("2|2 (макс.)", "2|2 (max)")),
+                ex("AntiAliasing", Lang.t("Сглаживание", "Anti-aliasing"), Lang.t("0 выкл.; значения 1–3 взяты из файла настроек", "0 = Off; values 1–3 taken from preferences file"),
+                    GLG, 4, "integer", 2, Lang.t("0|Выкл.", "0|Off"), "1|1", "2|2", "3|3"),
+                sw("MotionBlur", Lang.t("Размытие движения", "Motion blur"), "", GLG, 0, 0),
                 sw("HDR", "HDR", "", GLG, 0, 0),
-                sw("ReduceVisibleRain", "Меньше видимого дождя", "", GLG, 0, 0),
-                sw("FireworksAndConfetti", "Фейерверки и конфетти", "", GLG, 0, 1),
-                sw("VerticalSync", "Вертикальная синхронизация", "Включена: FPS не выше частоты экрана", GLG, 0, 0),
+                sw("ReduceVisibleRain", Lang.t("Меньше видимого дождя", "Reduce visible rain"), "", GLG, 0, 0),
+                sw("FireworksAndConfetti", Lang.t("Фейерверки и конфетти", "Fireworks and confetti"), "", GLG, 0, 1),
+                sw("VerticalSync", Lang.t("Вертикальная синхронизация", "Vertical sync (VSync)"), Lang.t("Включена: FPS не выше частоты экрана", "On: caps FPS to screen refresh rate"), GLG, 0, 0),
             };
             // динамическое разрешение: диапазон масштаба кадра лежит в блоках пресетов, включение (DynamicResolution) — в основном ключе
             oDrs = new Ex[] {
-                ex("FrameSizeMinimumPercentage", "Мин. размер кадра, %", "Ниже этого динамическое разрешение не опускается", GLG, 5, "integer", 2, "40|40", "50|50", "60|60", "70|70", "80|80", "90|90", "100|100"),
-                ex("FrameSizeMaximumPercentage", "Макс. размер кадра, %", "Выше этого не поднимается", GLG, 5, "integer", 4, "50|50", "60|60", "70|70", "80|80", "90|90", "100|100"),
-                ex("OptimisationResolutionMultiplier", "Множитель разрешения пресета, %", "Дополнительный множитель внутри пресетов игры", GLG, 5, "integer", 5, "50|50", "60|60", "70|70", "80|80", "90|90", "100|100"),
+                ex("FrameSizeMinimumPercentage", Lang.t("Мин. размер кадра, %", "Min frame size, %"), Lang.t("Ниже этого динамическое разрешение не опускается", "Dynamic resolution will not drop below this"),
+                    GLG, 5, "integer", 2, "40|40", "50|50", "60|60", "70|70", "80|80", "90|90", "100|100"),
+                ex("FrameSizeMaximumPercentage", Lang.t("Макс. размер кадра, %", "Max frame size, %"), Lang.t("Выше этого не поднимается", "Will not rise above this"),
+                    GLG, 5, "integer", 4, "50|50", "60|60", "70|70", "80|80", "90|90", "100|100"),
+                ex("OptimisationResolutionMultiplier", Lang.t("Множитель разрешения пресета, %", "Preset resolution multiplier, %"), Lang.t("Дополнительный множитель внутри пресетов игры", "Extra multiplier inside game presets"),
+                    GLG, 5, "integer", 5, "50|50", "60|60", "70|70", "80|80", "90|90", "100|100"),
             };
             oFrame = new Ex[0];
             oEngine = new Ex[] {
-                sw("EnableFramerateManager", "Менеджер частоты кадров", "Игра сама меняет FPS между отзывчивым и простаивающим режимом", D3D_CONFIG, 0, 1),
-                sw("VulkanUseSeparateSubmitThread", "Отдельный поток отправки (Vulkan)", "Разгружает главный поток", D3D_CONFIG, 0, 1),
-                sw("VulkanEnableSubmitBatching", "Пакетная отправка (Vulkan)", "", D3D_CONFIG, 0, 1),
-                sw("AsyncCompute", "Асинхронные вычисления", "ОПАСНО: может подвесить игру на заставке. Лучше не включать", SETUP, 0, 0),
-                sw("ForceCrowdFrameSkip", "Пропуск кадров анимации зрителей", "Меньше нагрузка на CPU", SETUP, 0, 1),
-                sw("UseFeralTAA", "TAA от Feral", "Своё временное сглаживание вместо стандартного", SETUP, 0, 0),
-                sw("UseFeralUpscaler", "Апскейлер от Feral", "", SETUP, 0, 0),
+                sw("EnableFramerateManager", Lang.t("Менеджер частоты кадров", "Frame rate manager"),
+                    Lang.t("Игра сама меняет FPS между отзывчивым и простаивающим режимом", "Game automatically switches FPS between active and idle modes"), D3D_CONFIG, 0, 1),
+                sw("VulkanUseSeparateSubmitThread", Lang.t("Отдельный поток отправки (Vulkan)", "Separate submit thread (Vulkan)"), Lang.t("Разгружает главный поток", "Offloads the main thread"), D3D_CONFIG, 0, 1),
+                sw("VulkanEnableSubmitBatching", Lang.t("Пакетная отправка (Vulkan)", "Submit batching (Vulkan)"), "", D3D_CONFIG, 0, 1),
+                sw("AsyncCompute", Lang.t("Асинхронные вычисления", "Async compute"), Lang.t("ОПАСНО: может подвесить игру на заставке. Лучше не включать", "DANGEROUS: may hang the game on the splash screen. Better left off"), SETUP, 0, 0),
+                sw("ForceCrowdFrameSkip", Lang.t("Пропуск кадров анимации зрителей", "Skip crowd animation frames"), Lang.t("Меньше нагрузка на CPU", "Reduces CPU load"), SETUP, 0, 1),
+                sw("UseFeralTAA", Lang.t("TAA от Feral", "Feral TAA"), Lang.t("Своё временное сглаживание вместо стандартного", "Custom temporal anti-aliasing instead of default"), SETUP, 0, 0),
+                sw("UseFeralUpscaler", Lang.t("Апскейлер от Feral", "Feral upscaler"), "", SETUP, 0, 0),
             };
             oMisc = new Ex[] {
-                sw("AllowHD", "Разрешить HD-текстуры", "Нужен установленный пакет HD-текстур", join(SETUP, "TexturePacks"), 0, 1),
-                sw("UseHD", "Использовать HD-текстуры", "Больше видеопамяти", join(SETUP, "TexturePacks"), 0, 1),
-                ex("MaxParticleEmittersOverride", "Лимит источников частиц", "Меньше: больше FPS в толпе машин", SETUP, 0, "integer", 2, "1024|1024", "2048|2048", "4096|4096 (по умолч.)", "8192|8192"),
+                sw("AllowHD", Lang.t("Разрешить HD-текстуры", "Allow HD textures"), Lang.t("Нужен установленный пакет HD-текстур", "Requires the HD texture pack installed"), join(SETUP, "TexturePacks"), 0, 1),
+                sw("UseHD", Lang.t("Использовать HD-текстуры", "Use HD textures"), Lang.t("Больше видеопамяти", "Uses more VRAM"), join(SETUP, "TexturePacks"), 0, 1),
+                ex("MaxParticleEmittersOverride", Lang.t("Лимит источников частиц", "Particle emitters limit"), Lang.t("Меньше: больше FPS в толпе машин", "Lower = higher FPS in traffic/packs"),
+                    SETUP, 0, "integer", 2, "1024|1024", "2048|2048", Lang.t("4096|4096 (по умолч.)", "4096|4096 (default)"), "8192|8192"),
             };
             oCtl = new Ex[0];
             oSys = new Ex[] {
-                sw("RenderUnderNotch", "Рисовать под вырезом экрана", "", SETUP, 0, 1),
-                sw("AllowAutorotate", "Автоповорот", "", SETUP, 0, 1),
-                sw("AllowPausing", "Пауза по кнопке", "", SETUP, 0, 1),
-                sw("PauseOnSuspend", "Пауза при сворачивании", "", SETUP, 0, 1),
-                sw("AllowSendCrashReports", "Отправлять отчёты о сбоях", "", SETUP, 0, 0),
-                sw("AllowSendUsageData", "Отправлять данные об использовании", "", SETUP, 0, 0),
+                sw("RenderUnderNotch", Lang.t("Рисовать под вырезом экрана", "Render under display cutout"), "", SETUP, 0, 1),
+                sw("AllowAutorotate", Lang.t("Автоповорот", "Auto-rotate"), "", SETUP, 0, 1),
+                sw("AllowPausing", Lang.t("Пауза по кнопке", "Allow pausing"), "", SETUP, 0, 1),
+                sw("PauseOnSuspend", Lang.t("Пауза при сворачивании", "Pause on suspend"), "", SETUP, 0, 1),
+                sw("AllowSendCrashReports", Lang.t("Отправлять отчёты о сбоях", "Send crash reports"), "", SETUP, 0, 0),
+                sw("AllowSendUsageData", Lang.t("Отправлять данные об использовании", "Send usage data"), "", SETUP, 0, 0),
             };
             exAll = new Ex[][] {oGfx, oDrs, oEngine, oMisc, oSys};
             oPresets = new String[][] {
@@ -1955,7 +2098,9 @@ public class LauncherActivity extends Activity {
             applyOtherKv(e.substring(0, k), e.substring(k + 1));
         }
         int fpsNow = fpsValues[Math.max(0, fpsSpinner.getSelectedItemPosition())];
-        say("Подобрано для " + (fps60 ? "60 FPS (упор на плавность)" : "30 FPS (упор на качество)") + " (класс: " + hw.tierName + ", цель " + fpsNow + " FPS). Нажмите «Сохранить» или «Играть».");
+        say(Lang.t(
+            "Подобрано для " + (fps60 ? "60 FPS (упор на плавность)" : "30 FPS (упор на качество)") + " (класс: " + hw.tierName + ", цель " + fpsNow + " FPS). Нажмите «Сохранить» или «Играть».",
+            "Auto-tuned for " + (fps60 ? "60 FPS (smoothness priority)" : "30 FPS (quality priority)") + " (tier: " + hw.tierName + ", target " + fpsNow + " FPS). Tap \"Save\" or \"Play\"."));
     }
 
     private void applyOtherKv(String key, String val) {
@@ -1975,12 +2120,12 @@ public class LauncherActivity extends Activity {
     private void buildOtherBody(LinearLayout left, LinearLayout right) {
         hw = Hw.detect(this);
         initAuto();
-        LinearLayout cAuto = card(left, "Подбор под ваше железо");
+        LinearLayout cAuto = card(left, Lang.t("Подбор под ваше железо", "Auto-tune for your hardware"));
         cAuto.addView(text(hw.describe(), 12, MUTED, false));
         LinearLayout autoRow = new LinearLayout(this);
         autoRow.setOrientation(LinearLayout.HORIZONTAL);
-        Button a60 = button("Авто · 60 FPS", false);
-        Button a30 = button("Авто · 30 FPS", false);
+        Button a60 = button(Lang.t("Авто · 60 FPS", "Auto · 60 FPS"), false);
+        Button a30 = button(Lang.t("Авто · 30 FPS", "Auto · 30 FPS"), false);
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, -2, 1f);
         ap.topMargin = dp(8);
         ap.rightMargin = dp(6);
@@ -1993,18 +2138,19 @@ public class LauncherActivity extends Activity {
         a60.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { applyOtherAuto(true); } });
         a30.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { applyOtherAuto(false); } });
 
-        LinearLayout cP = card(left, "Пресеты графики");
-        cP.addView(text("Выставляют разрешение и параметры графики. Лимит FPS не меняют.", 11, MUTED, false));
+        LinearLayout cP = card(left, Lang.t("Пресеты графики", "Graphics presets"));
+        cP.addView(text(Lang.t("Выставляют разрешение и параметры графики. Лимит FPS не меняют.", "Sets resolution and graphics options. Does not change the FPS limit."), 11, MUTED, false));
         LinearLayout presetRow = new LinearLayout(this);
         presetRow.setOrientation(LinearLayout.HORIZONTAL);
-        for (int i = 0; i < PRESET_NAMES.length; i++) {
+        String[] pNames = presetNames();
+        for (int i = 0; i < pNames.length; i++) {
             final int pi = i;
-            Button pb = button(PRESET_NAMES[i], false);
+            Button pb = button(pNames[i], false);
             pb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             pb.setPadding(dp(4), dp(8), dp(4), dp(8));
             LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(0, -2, 1f);
             pp.topMargin = dp(6);
-            if (i < PRESET_NAMES.length - 1) pp.rightMargin = dp(4);
+            if (i < pNames.length - 1) pp.rightMargin = dp(4);
             presetRow.addView(pb, pp);
             pb.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { applyOtherPreset(pi); } });
         }
@@ -2012,13 +2158,13 @@ public class LauncherActivity extends Activity {
         addResolutionCard(left);
         addFpsCard(left);
         if (TR) addUpscalerCard(left);
-        addExCard(left, "Динамическое разрешение: тонко", oDrs);
-        if (oFrame.length > 0) addExCard(left, "Менеджер кадров", oFrame);
-        addExCard(right, "Графика", oGfx);
-        addExCard(right, TR ? "Отладочные флаги" : "Мир и ролики", oMisc);
-        addExCard(right, "Движок и потоки (риск сбоев)", oEngine);
-        addExCard(right, "Управление", oCtl);
-        addExCard(right, "Система", oSys);
+        addExCard(left, Lang.t("Динамическое разрешение: тонко", "Dynamic resolution: advanced"), oDrs);
+        if (oFrame.length > 0) addExCard(left, Lang.t("Менеджер кадров", "Frame rate manager"), oFrame);
+        addExCard(right, Lang.t("Графика", "Graphics"), oGfx);
+        addExCard(right, TR ? Lang.t("Отладочные флаги", "Debug flags") : Lang.t("Мир и ролики", "World & cutscenes"), oMisc);
+        addExCard(right, Lang.t("Движок и потоки (риск сбоев)", "Engine & threads (crash risk)"), oEngine);
+        addExCard(right, Lang.t("Управление", "Controls"), oCtl);
+        addExCard(right, Lang.t("Система", "System"), oSys);
     }
 
     private void setExValue(String key, String value) {
@@ -2035,7 +2181,10 @@ public class LauncherActivity extends Activity {
             int k = kv.indexOf('=');
             applyOtherKv(kv.substring(0, k), kv.substring(k + 1));
         }
-        say("Пресет «" + PRESET_NAMES[n] + "» выбран. Нажмите «Сохранить» или «Играть». Проверьте FPS по счётчику в игре.");
+        String pName = presetNames()[n];
+        say(Lang.t(
+            "Пресет «" + pName + "» выбран. Нажмите «Сохранить» или «Играть». Проверьте FPS по счётчику в игре.",
+            "Preset \"" + pName + "\" selected. Tap \"Save\" or \"Play\". Check FPS with the in-game counter."));
     }
 
     private void loadOther() {
@@ -2048,7 +2197,13 @@ public class LauncherActivity extends Activity {
         }
         String xml = readXml();
         if (xml == null) {
-            say(Fs.ready() ? "Файл настроек ещё не создан. Запустите игру один раз, затем откройте лаунчер снова." : "Нет доступа к файлам игры (нужен root или Shizuku). Пройдите шаги в карточке «Первичная настройка».");
+            if (Fs.ready()) {
+                say(Lang.t("Файл настроек ещё не создан. Запустите игру один раз, затем откройте лаунчер снова.",
+                    "Config file not created yet. Launch the game once, then reopen the launcher."));
+            } else {
+                say(Lang.t("Нет доступа к файлам игры (нужен root или Shizuku). Пройдите шаги в карточке «Первичная настройка».",
+                    "No access to game files (root or Shizuku required). Follow the steps in the \"Initial setup\" card."), true);
+            }
             resGroup.check(100);
             hudGroup.check(200);
             loadExtras(null);
@@ -2062,7 +2217,7 @@ public class LauncherActivity extends Activity {
         if (choice >= 0 && choice < resHeights.length && resHeights[choice] == h) sel = choice;
         if (sel < 0) for (int i = 0; i < resHeights.length; i++) if (resHeights[i] == h) { sel = i; break; }
         if (sel < 0) {
-            RadioButton r = radio(resGroup, "Текущее   " + widthFor(h) + "×" + h, 110);
+            RadioButton r = radio(resGroup, Lang.t("Текущее   ", "Current   ") + widthFor(h) + "×" + h, 110);
             int[] n = new int[resHeights.length + 1];
             System.arraycopy(resHeights, 0, n, 0, resHeights.length);
             n[resHeights.length] = h;
@@ -2101,13 +2256,15 @@ public class LauncherActivity extends Activity {
             swCasPs.setChecked("1".equals(PrefsEditor.getInKey(xml, "CASUsePixelShader", up)));
         }
         loadExtras(xml);
-        say(Fs.exists(bakPath) ? "Исходные настройки сохранены, их можно вернуть." : "Настройки загружены.");
+        say(Fs.exists(bakPath)
+            ? Lang.t("Исходные настройки сохранены, их можно вернуть.", "Original settings backed up; you can restore them anytime.")
+            : Lang.t("Настройки загружены.", "Settings loaded."));
     }
 
     private boolean applyOther() {
         String xml = readXml();
         if (xml == null) {
-            say("Файл настроек игры не найден. Запустите игру один раз.");
+            say(Lang.t("Файл настроек игры не найден. Запустите игру один раз.", "Game config file not found. Launch the game once."));
             return false;
         }
         if (!Fs.exists(bakPath)) {
@@ -2200,11 +2357,11 @@ public class LauncherActivity extends Activity {
 
         try {
             if (!writeBytes(prefPath, xml.getBytes("UTF-8"))) {
-                say("Не удалось записать файл настроек.");
+                say(Lang.t("Не удалось записать файл настроек.", "Failed to write config file."));
                 return false;
             }
         } catch (Exception e) {
-            say("Ошибка записи: " + e.getMessage());
+            say(Lang.t("Ошибка записи: ", "Write error: ") + e.getMessage());
             return false;
         }
         return true;
@@ -2220,7 +2377,10 @@ public class LauncherActivity extends Activity {
         sharpSeek.setProgress(p[15]);
         upSharpSeek.setProgress(p[16]);
         swDynRes.setChecked(p[17] == 1);
-        say("Пресет «" + PRESET_NAMES[n] + "» выбран. Нажмите «Сохранить» или «Играть». Проверьте FPS по счётчику в игре.");
+        String pName = presetNames()[n];
+        say(Lang.t(
+            "Пресет «" + pName + "» выбран. Нажмите «Сохранить» или «Играть». Проверьте FPS по счётчику в игре.",
+            "Preset \"" + pName + "\" selected. Tap \"Save\" or \"Play\". Check FPS with the in-game counter."));
     }
 
     private void autoTune(int fps) {
@@ -2237,7 +2397,9 @@ public class LauncherActivity extends Activity {
         for (int i = 0; i < fpsValues.length; i++) {
             if (fpsValues[i] == fps) fpsSpinner.setSelection(i);
         }
-        say("Подобрано для " + fps + " FPS (класс: " + hw.tierName + "). Нажмите «Сохранить» или «Играть».");
+        say(Lang.t(
+            "Подобрано для " + fps + " FPS (класс: " + hw.tierName + "). Нажмите «Сохранить» или «Играть».",
+            "Auto-tuned for " + fps + " FPS (tier: " + hw.tierName + "). Tap \"Save\" or \"Play\"."));
     }
 
     // ---------------------------------------------------------------- launch
@@ -2246,7 +2408,7 @@ public class LauncherActivity extends Activity {
         if (Fs.exists(prefPath) && !applyToFile()) return;
         Fs.sh("am force-stop " + PKG);
         perfScheduleForLaunch();
-        say("Запуск игры…");
+        say(Lang.t("Запуск игры…", "Launching game…"));
         handler.postDelayed(new Runnable() {
             @Override public void run() {
                 Intent i = new Intent(Intent.ACTION_MAIN);
@@ -2263,7 +2425,7 @@ public class LauncherActivity extends Activity {
                             handler.post(new Runnable() {
                                 @Override public void run() {
                                     if (rc == 0) finishAndRemoveTask();
-                                    else say("Не удалось запустить игру: " + (out == null ? "код " + rc : out.trim()));
+                                    else say(Lang.t("Не удалось запустить игру: ", "Failed to launch game: ") + (out == null ? Lang.t("код ", "code ") + rc : out.trim()));
                                 }
                             });
                         }
@@ -2274,7 +2436,7 @@ public class LauncherActivity extends Activity {
                     startActivity(i);
                     finishAndRemoveTask();
                 } catch (Exception e) {
-                    say("Не удалось запустить игру: " + e.getMessage());
+                    say(Lang.t("Не удалось запустить игру: ", "Failed to launch game: ") + e.getMessage());
                 }
             }
         }, 700);
