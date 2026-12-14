@@ -1,6 +1,8 @@
 package com.sr3launcher;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -42,9 +44,36 @@ public class HomeActivity extends Activity {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
     }
 
+    private void showLangDialog() {
+        final String[] modes = {Lang.AUTO, Lang.EN, Lang.RU};
+        final String[] labels = {
+            Lang.t("Авто (язык системы)", "Auto (system)"),
+            "English",
+            "Русский"
+        };
+        int cur = 0;
+        String m = Lang.mode();
+        for (int i = 0; i < modes.length; i++) if (modes[i].equals(m)) { cur = i; break; }
+        new AlertDialog.Builder(this)
+            .setTitle(Lang.t("Язык / Language", "Language / Язык"))
+            .setSingleChoiceItems(labels, cur, new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int which) {
+                    d.dismiss();
+                    if (!modes[which].equals(Lang.mode())) {
+                        Lang.setMode(HomeActivity.this, modes[which]);
+                        Games.reset();
+                        recreate();
+                    }
+                }
+            })
+            .setNegativeButton(Lang.t("Отмена", "Cancel"), null)
+            .show();
+    }
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Lang.init(this);
         games = new G[] {
             new G("sr3", "Saints Row:\nThe Third", "com.feralinteractive.saintsrow3_android", R.drawable.logo_sr3, 0xFFB52FE0, 0xFF1D1730),
             new G("tr", "Tomb Raider", "com.feralinteractive.tombraider_android", R.drawable.logo_tr, 0xFFE8A33D, 0xFF132529),
@@ -64,19 +93,42 @@ public class HomeActivity extends Activity {
         root.setPadding(dp(24), dp(14), dp(24), dp(14));
 
         TextView title = new TextView(this);
-        title.setText("FERAL ЛАУНЧЕР");
+        title.setText(Lang.t("FERAL ЛАУНЧЕР", "FERAL LAUNCHER"));
         title.setTextColor(Color.WHITE);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setLetterSpacing(0.08f);
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+
+        Button langBtn = new Button(this);
+        langBtn.setText(Lang.badge());
+        langBtn.setAllCaps(false);
+        langBtn.setTextColor(0xFFE5EAF3);
+        langBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        langBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        GradientDrawable langBg = new GradientDrawable();
+        langBg.setColor(0xFF1B2230);
+        langBg.setStroke(dp(1), 0xFF34415A);
+        langBg.setCornerRadius(dp(10));
+        langBtn.setBackground(langBg);
+        langBtn.setPadding(dp(12), dp(6), dp(12), dp(6));
+        langBtn.setMinHeight(0);
+        langBtn.setMinimumHeight(0);
+        langBtn.setMinWidth(0);
+        langBtn.setMinimumWidth(0);
+        langBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { showLangDialog(); } });
+        LinearLayout.LayoutParams langLp = new LinearLayout.LayoutParams(-2, -2);
+        langLp.rightMargin = dp(14);
+        top.addView(langBtn, langLp);
+
         LinearLayout info = new LinearLayout(this);
         info.setOrientation(LinearLayout.VERTICAL);
         info.setGravity(Gravity.END);
         TextView auth = new TextView(this);
-        auth.setText("Автор: Tsifrokayf");
+        auth.setText(Lang.t("Автор: Tsifrokayf", "Author: Tsifrokayf"));
         auth.setTextColor(0xFFC5CBD6);
         auth.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         auth.setGravity(Gravity.END);
@@ -92,7 +144,7 @@ public class HomeActivity extends Activity {
         } });
         info.addView(gh);
         TextView ver = new TextView(this);
-        ver.setText("Версия " + BuildConfig.VERSION_NAME);
+        ver.setText(Lang.t("Версия ", "Version ") + BuildConfig.VERSION_NAME);
         ver.setTextColor(0xFF8A93A3);
         ver.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         ver.setGravity(Gravity.END);
@@ -100,7 +152,9 @@ public class HomeActivity extends Activity {
         top.addView(info, new LinearLayout.LayoutParams(-2, -2));
         root.addView(top, new LinearLayout.LayoutParams(-1, -2));
         TextView sub = new TextView(this);
-        sub.setText("Выберите игру: откроются её настройки графики, FPS и запуск.");
+        sub.setText(Lang.t(
+            "Выберите игру: откроются её настройки графики, FPS и запуск.",
+            "Select a game to open its graphics, FPS, and launch settings."));
         sub.setTextColor(0xFF8A93A3);
         sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
@@ -120,7 +174,7 @@ public class HomeActivity extends Activity {
         updText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         updBar.addView(updText, new LinearLayout.LayoutParams(0, -2, 1f));
         updBtn = new Button(this);
-        updBtn.setText("Обновить");
+        updBtn.setText(Lang.t("Обновить", "Update"));
         updBtn.setAllCaps(false);
         updBtn.setTextColor(Color.WHITE);
         GradientDrawable bb = new GradientDrawable();
@@ -129,7 +183,7 @@ public class HomeActivity extends Activity {
         updBtn.setBackground(bb);
         updBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { downloadUpdate(); } });
         laterBtn = new Button(this);
-        laterBtn.setText("Позже");
+        laterBtn.setText(Lang.t("Позже", "Later"));
         laterBtn.setAllCaps(false);
         laterBtn.setTextColor(Color.WHITE);
         GradientDrawable lb = new GradientDrawable();
@@ -190,7 +244,9 @@ public class HomeActivity extends Activity {
                             android.content.SharedPreferences sp = getSharedPreferences("home", MODE_PRIVATE);
                             // «Позже» прячет баннер этой версии на сутки; более новая версия покажется сразу
                             if (rel.tag.equals(sp.getString("later_tag", "")) && System.currentTimeMillis() - sp.getLong("later_at", 0) < 24L * 3600 * 1000) return;
-                            updText.setText("Доступна новая версия " + rel.tag + " (у вас " + BuildConfig.VERSION_NAME + ")");
+                            updText.setText(Lang.t(
+                                "Доступна новая версия " + rel.tag + " (у вас " + BuildConfig.VERSION_NAME + ")",
+                                "New version " + rel.tag + " available (current: " + BuildConfig.VERSION_NAME + ")"));
                             updBar.setVisibility(View.VISIBLE);
                         }
                     }
@@ -204,7 +260,7 @@ public class HomeActivity extends Activity {
         updBusy = true;
         updBtn.setEnabled(false);
         laterBtn.setEnabled(false);
-        updText.setText("Скачиваю " + updRel.tag + "…");
+        updText.setText(Lang.t("Скачиваю ", "Downloading ") + updRel.tag + "…");
         updProg.setProgress(0);
         updProg.setVisibility(View.VISIBLE);
         final String url = updRel.apkUrl;
@@ -214,7 +270,7 @@ public class HomeActivity extends Activity {
                 try {
                     Updater.download(url, ApkProvider.apk(HomeActivity.this).getParentFile(), new Updater.Progress() {
                         @Override public void onProgress(final int pct) {
-                            handler.post(new Runnable() { @Override public void run() { updText.setText("Скачиваю " + updRel.tag + "… " + pct + "%"); updProg.setProgress(pct); } });
+                            handler.post(new Runnable() { @Override public void run() { updText.setText(Lang.t("Скачиваю ", "Downloading ") + updRel.tag + "… " + pct + "%"); updProg.setProgress(pct); } });
                         }
                     });
                 } catch (Exception e) { err = e.getMessage() == null ? e.toString() : e.getMessage(); }
@@ -225,7 +281,7 @@ public class HomeActivity extends Activity {
                         updBtn.setEnabled(true);
                         laterBtn.setEnabled(true);
                         updProg.setVisibility(View.GONE);
-                        if (error != null) { updText.setText("Не удалось скачать: " + error); return; }
+                        if (error != null) { updText.setText(Lang.t("Не удалось скачать: ", "Download failed: ") + error); return; }
                         installUpdate();
                     }
                 });
@@ -235,7 +291,9 @@ public class HomeActivity extends Activity {
 
     private void installUpdate() {
         if (!getPackageManager().canRequestPackageInstalls()) {
-            updText.setText("Разрешите установку обновлений в открывшемся окне и снова нажмите «Обновить».");
+            updText.setText(Lang.t(
+                "Разрешите установку обновлений в открывшемся окне и снова нажмите «Обновить».",
+                "Allow installing updates in the opened settings screen, then tap \"Update\" again."));
             try {
                 startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + getPackageName())));
             } catch (Exception ignored) { }
@@ -246,9 +304,11 @@ public class HomeActivity extends Activity {
             i.setDataAndType(ApkProvider.uri(this), "application/vnd.android.package-archive");
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
-            updText.setText("Файл скачан, подтвердите установку в окне системы.");
+            updText.setText(Lang.t(
+                "Файл скачан, подтвердите установку в окне системы.",
+                "File downloaded, confirm installation in the system dialog."));
         } catch (Exception e) {
-            updText.setText("Не удалось открыть установщик: " + e.getMessage());
+            updText.setText(Lang.t("Не удалось открыть установщик: ", "Could not open installer: ") + e.getMessage());
         }
     }
 
@@ -314,7 +374,7 @@ public class HomeActivity extends Activity {
             c.addView(t, tp);
 
             TextView st = new TextView(this);
-            st.setText(ok ? "Открыть настройки" : "Игра не установлена");
+            st.setText(ok ? Lang.t("Открыть настройки", "Open settings") : Lang.t("Игра не установлена", "Game not installed"));
             st.setTextColor(ok ? g.accent : 0xFF8A93A3);
             st.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             LinearLayout.LayoutParams stp = new LinearLayout.LayoutParams(-2, -2);
@@ -323,7 +383,12 @@ public class HomeActivity extends Activity {
 
             c.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    if (!ok) { Toast.makeText(HomeActivity.this, "Установите игру, потом откроются настройки", Toast.LENGTH_SHORT).show(); return; }
+                    if (!ok) {
+                        Toast.makeText(HomeActivity.this, Lang.t(
+                            "Установите игру, потом откроются настройки",
+                            "Install the game first to open its settings"), Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     boolean generic = Games.byId(g.id) != null;
                     startActivity(new Intent(HomeActivity.this, generic ? GameActivity.class : LauncherActivity.class).putExtra("game", g.id));
                 }

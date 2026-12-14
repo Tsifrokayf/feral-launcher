@@ -13,7 +13,7 @@ import rikka.shizuku.Shizuku;
 final class Fs {
     private static final int REQ = 4711;
     private static Runnable onReady;
-    private static String problem = "Запускаю доступ к файлам игры…";
+    private static String problem = "";
     private static boolean listening;
     /** 0 - ещё не проверяли, 1 - root выдан, -1 - root недоступен или отклонён. */
     private static volatile int root = 0;
@@ -33,6 +33,7 @@ final class Fs {
 
     static void init(Runnable ready) {
         onReady = ready;
+        problem = Lang.t("Запускаю доступ к файлам игры…", "Initializing access to game files…");
         try {
             if (!listening) {
                 Shizuku.addRequestPermissionResultListener(PERM);
@@ -41,7 +42,7 @@ final class Fs {
             }
             check();
         } catch (Throwable t) {
-            problem = "Shizuku недоступен: " + t.getMessage();
+            problem = Lang.t("Shizuku недоступен: ", "Shizuku unavailable: ") + t.getMessage();
         }
         if (!shizukuReady() && root == 0) tryRoot();
     }
@@ -87,17 +88,23 @@ final class Fs {
     /** Проверяет Shizuku и при необходимости запрашивает доступ. */
     private static void check() {
         if (!Shizuku.pingBinder()) {
-            problem = "Shizuku не запущен. Откройте Shizuku, запустите его и вернитесь в лаунчер.";
+            problem = Lang.t(
+                "Shizuku не запущен. Откройте Shizuku, запустите его и вернитесь в лаунчер.",
+                "Shizuku is not running. Open Shizuku, start it, and return to the launcher.");
             return;
         }
         if (Shizuku.isPreV11()) {
-            problem = "Версия Shizuku слишком старая.";
+            problem = Lang.t("Версия Shizuku слишком старая.", "Shizuku version is too old.");
             return;
         }
         if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
-            problem = "Разрешите лаунчеру доступ в окне Shizuku (оно появилось сейчас).";
+            problem = Lang.t(
+                "Разрешите лаунчеру доступ в окне Shizuku (оно появилось сейчас).",
+                "Allow launcher access in the Shizuku dialog (it just appeared).");
             if (!Shizuku.shouldShowRequestPermissionRationale()) Shizuku.requestPermission(REQ);
-            else problem = "Доступ отклонён. Включите его для лаунчера в приложении Shizuku.";
+            else problem = Lang.t(
+                "Доступ отклонён. Включите его для лаунчера в приложении Shizuku.",
+                "Access denied. Enable it for the launcher in the Shizuku app.");
             return;
         }
         problem = "";
@@ -130,7 +137,7 @@ final class Fs {
     static String problem() {
         try { if (!ready()) check(); } catch (Throwable ignored) { }
         if (root == 1) return "";
-        return problem.length() == 0 ? "Нет доступа к файлам игры." : problem;
+        return problem.length() == 0 ? Lang.t("Нет доступа к файлам игры.", "No access to game files.") : problem;
     }
 
     private static Process spawn(String[] cmd) throws Exception {

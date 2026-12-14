@@ -26,20 +26,20 @@ final class Perf {
         String describe() {
             StringBuilder b = new StringBuilder();
             List<Integer> cl = clusters();
-            if (cl.isEmpty()) b.append("Ядер: ").append(cpus);
+            if (cl.isEmpty()) b.append(Lang.t("Ядер: ", "Cores: ")).append(cpus);
             else {
-                b.append("Ядра: ");
+                b.append(Lang.t("Ядра: ", "Cores: "));
                 for (int i = 0; i < cl.size(); i++) {
                     int n = 0;
                     for (int f : maxKhz) if (f == cl.get(i)) n++;
                     if (i > 0) b.append(", ");
-                    b.append(n).append(" × ").append(String.format(Locale.US, "%.2f", cl.get(i) / 1e6)).append(" ГГц");
+                    b.append(n).append(" × ").append(String.format(Locale.US, "%.2f", cl.get(i) / 1e6)).append(Lang.t(" ГГц", " GHz"));
                 }
             }
-            b.append("\nОЗУ: ").append(gb(memTotalKb)).append(" ГБ, доступно ").append(gb(memAvailKb)).append(" ГБ");
-            if (swapTotalKb > 0) b.append("\nПодкачка: ").append(gb(swapTotalKb)).append(" ГБ, занято ").append(gb(swapTotalKb - swapFreeKb)).append(" ГБ");
-            else b.append("\nПодкачка: нет");
-            if (zramBytes > 0) b.append(" (zram ").append(String.format(Locale.US, "%.1f", zramBytes / 1073741824.0)).append(" ГБ)");
+            b.append(Lang.t("\nОЗУ: ", "\nRAM: ")).append(gb(memTotalKb)).append(Lang.t(" ГБ, доступно ", " GB, available ")).append(gb(memAvailKb)).append(Lang.t(" ГБ", " GB"));
+            if (swapTotalKb > 0) b.append(Lang.t("\nПодкачка: ", "\nSwap: ")).append(gb(swapTotalKb)).append(Lang.t(" ГБ, занято ", " GB, used ")).append(gb(swapTotalKb - swapFreeKb)).append(Lang.t(" ГБ", " GB"));
+            else b.append(Lang.t("\nПодкачка: нет", "\nSwap: none"));
+            if (zramBytes > 0) b.append(" (zram ").append(String.format(Locale.US, "%.1f", zramBytes / 1073741824.0)).append(Lang.t(" ГБ)", " GB)"));
             if (swappiness >= 0) b.append(", swappiness ").append(swappiness);
             return b.toString();
         }
@@ -89,13 +89,13 @@ final class Perf {
     /** Ключи и подписи вариантов; ключ "all" значит «не менять». */
     static List<String[]> coreOptions(Info in) {
         List<String[]> r = new ArrayList<String[]>();
-        r.add(new String[] {"all", "Все ядра (не менять)"});
+        r.add(new String[] {"all", Lang.t("Все ядра (не менять)", "All cores (unchanged)")});
         List<Integer> cl = in.clusters();
         if (cl.size() >= 2) {
-            r.add(new String[] {"nolow", "Без самых слабых ядер"});
-            r.add(new String[] {"top", "Только самые быстрые ядра"});
+            r.add(new String[] {"nolow", Lang.t("Без самых слабых ядер", "Exclude weakest cores")});
+            r.add(new String[] {"top", Lang.t("Только самые быстрые ядра", "Fastest cores only")});
         }
-        if (cl.size() >= 3) r.add(new String[] {"notop", "Без самого быстрого ядра (меньше нагрев)"});
+        if (cl.size() >= 3) r.add(new String[] {"notop", Lang.t("Без самого быстрого ядра (меньше нагрев)", "Exclude fastest core (less heat)")});
         return r;
     }
 
@@ -116,7 +116,11 @@ final class Perf {
 
     // ---- приоритет
 
-    static final String[] PRIO_LABELS = {"Обычный (не менять)", "Повышенный (−5)", "Высокий (−10)", "Низкий (+5)"};
+    static String[] prioLabels() {
+        return Lang.isRu()
+            ? new String[] {"Обычный (не менять)", "Повышенный (−5)", "Высокий (−10)", "Низкий (+5)"}
+            : new String[] {"Normal (unchanged)", "Above normal (−5)", "High (−10)", "Low (+5)"};
+    }
     static final int[] PRIO_NICE = {0, -5, -10, 5};
 
     /**
@@ -140,7 +144,11 @@ final class Perf {
         if (report) {
             s.append("n=0;for t in /proc/$pid/task/*;do n=$((n+1));done;");
             s.append("L=$(for t in /proc/$pid/task/*;do grep Cpus_allowed_list $t/status 2>/dev/null|cut -f2;done|sort|uniq -c|tr -s ' '|tr '\\n' ';');");
-            s.append("echo \"потоков: $n; ядра (потоков): $L приоритет: $(ps -o NI -p $pid|tail -n1|tr -d ' ')\";");
+            if (Lang.isRu()) {
+                s.append("echo \"потоков: $n; ядра (потоков): $L приоритет: $(ps -o NI -p $pid|tail -n1|tr -d ' ')\";");
+            } else {
+                s.append("echo \"threads: $n; cores (threads): $L priority: $(ps -o NI -p $pid|tail -n1|tr -d ' ')\";");
+            }
         }
         return s.toString();
     }
